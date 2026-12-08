@@ -395,19 +395,35 @@
     <!-- 分頁 3：民間黑名單聯防庫 -->
     <div id="viewBlacklist" style="display:none;">
       <div class="toolbar">
-        <input class="grow" id="blSearchInput" placeholder="輸入姓名關鍵字、遮罩證號(如 A123***789 或 ***2143)或電話末碼比對民間黑名單..." oninput="renderBlacklist()" />
+        <input class="grow" id="blSearchInput" placeholder="輸入姓名關鍵字、遮罩證號(如 A123***789 或 ***2143)、事由或電話末碼比對民間黑名單..." oninput="renderBlacklist()" />
         <select id="blStatusFilter" onchange="renderBlacklist()">
           <option value="ALL">全部黑名單狀態</option>
           <option value="VERIFIED">已審核確認（正式黑名單）</option>
           <option value="PENDING">審核中（待主揪覆核）</option>
           <option value="REJECTED">已駁回</option>
         </select>
-        <button type="button" class="danger" onclick="openNewBlacklistModal()">+ 提報民間黑名單</button>
+        <button type="button" class="gold" onclick="openBatchBlacklistModal()">+ 批次貼上黑名單（含事由）</button>
+        <button type="button" class="danger" onclick="openNewBlacklistModal()">+ 單筆提報黑名單</button>
+      </div>
+
+      <div class="toolbar host-only" id="blBatchActionBar" style="display:none; background:#fff8e1; border-color:#f0d58c; justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <strong>主揪批次審核：</strong>
+          <button type="button" class="secondary small" onclick="toggleSelectAllPendingBL(true)">全選目前「審核中」</button>
+          <button type="button" class="secondary small" onclick="toggleSelectAllPendingBL(false)">取消全選</button>
+          <span id="blSelectedCount" style="font-size:13px; color:var(--primary-dark); font-weight:bold;">已勾選 0 筆</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="success small" onclick="batchReviewBlacklist('VERIFIED')">批次審核通過</button>
+          <button type="button" class="danger small" onclick="batchReviewBlacklist('REJECTED')">批次駁回</button>
+          <button type="button" class="gold small" onclick="approveAllPendingBlacklist()">一鍵核准全部審核中</button>
+        </div>
       </div>
 
       <table>
         <thead>
           <tr>
+            <th class="host-only" style="width:44px; display:none;"><input type="checkbox" id="blCheckAllBox" onchange="toggleSelectAllPendingBL(this.checked)" /></th>
             <th>審核狀態</th>
             <th>對象半隱藏資訊</th>
             <th>不良紀錄類型</th>
@@ -493,22 +509,30 @@
     </div>
   </div>
 
-  <!-- 彈窗：LINE 群組多筆批次貼上匯入（支援自動去重、不重複建立） -->
+  <!-- 彈窗：LINE 群組多筆批次貼上匯入（支援黑名單事由＋重複資料不建立） -->
   <div class="modal-backdrop" id="batchImportModal">
     <div class="modal" style="width:940px;">
       <h2>LINE 互助群多筆名單批次貼上匯入（自動遮罩＋重複資料不建立）</h2>
       <div class="smart-box">
         <div style="font-size:13px; font-weight:bold; color:var(--primary-dark); margin-bottom:6px;">
-          直接從 LINE 互助群整段複製貼上（自動過濾時間戳記與雜訊，支援多行名單與問件）：
+          直接從 LINE 互助群整段複製貼上（自動過濾時間戳記與雜訊；若同行有寫事由會自動擷取，亦可統一補充事由）：
         </div>
-        <textarea id="batchRawText" style="min-height:125px; width:100%;" placeholder="支援格式範例：&#10;陳皇志 70 證號 8375 戶籍高雄&#10;屏東恆春 張仲瑋 68 08 01 消防 有老闆有配合或呆帳嗎？&#10;台南&#10;葉世銘&#10;59.5.10 R121037637"></textarea>
+        <textarea id="batchRawText" style="min-height:125px; width:100%;" placeholder="支援格式範例：&#10;陳皇志 70 證號 8375 戶籍高雄 惡意失聯呆帳&#10;屏東恆春 張仲瑋 68 08 01 消防 有老闆有配合或呆帳嗎？&#10;台南&#10;葉世銘&#10;59.5.10 R121037637"></textarea>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:10px; flex-wrap:wrap;">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1;">
             <label style="font-size:13px; font-weight:bold;">匯入目標：</label>
-            <select id="batchTargetType" onchange="parseBatchGroupText()">
+            <select id="batchTargetType" onchange="toggleBatchBlFields(); parseBatchGroupText();">
               <option value="CASES">匯入「同業照會與詢貸紀錄池」</option>
               <option value="BLACKLIST">匯入「民間黑名單庫（待審核）」</option>
             </select>
+            <select id="batchBlReasonType" style="display:none;" onchange="parseBatchGroupText()">
+              <option value="DEFAULT_RUNAWAY">惡意失聯／跑帳呆帳</option>
+              <option value="FAKE_DOCS">偽造財力／假證件／人頭戶</option>
+              <option value="MULTI_BORROW_FRAUD">多家同業重複借貸詐騙</option>
+              <option value="LEGAL_DISPUTE">惡意檢舉／訴訟糾紛</option>
+              <option value="OTHER_RISK">其他嚴重信用異常</option>
+            </select>
+            <input id="batchBlCustomReason" style="display:none; min-width:210px; flex:1;" placeholder="統一補充黑名單事由（例：群組通報惡意呆帳失聯）" oninput="parseBatchGroupText()" />
           </div>
           <button type="button" class="gold" onclick="parseBatchGroupText()">立即解析並比對重複資料</button>
         </div>
@@ -523,7 +547,7 @@
               <th style="width:52px;">匯入</th>
               <th>半隱藏稱呼</th>
               <th>遮罩證號</th>
-              <th>地區 / 年次 / 備註摘要</th>
+              <th>事由與摘要</th>
               <th>去重比對結果（重複將不建立）</th>
             </tr>
           </thead>
@@ -712,10 +736,10 @@
     </div>
   </div>
 
-  <!-- 彈窗 D：單筆提報民間黑名單 -->
+  <!-- 彈窗 D：單筆提報民間黑名單（含事由快捷帶入） -->
   <div class="modal-backdrop" id="blacklistModal">
-    <div class="modal" style="width:620px;">
-      <h2>提報民間黑名單（重複對象將不建立；送出後為「審核中」）</h2>
+    <div class="modal" style="width:640px;">
+      <h2>單筆提報民間黑名單（重複對象將不建立；送出後為「審核中」）</h2>
       <div class="form-grid">
         <div class="form-group"><label>對象半隱藏稱呼（如：林○豪）*</label><input id="blAlias" placeholder="例：林○豪" /></div>
         <div class="form-group">
@@ -730,7 +754,17 @@
         </div>
         <div class="form-group"><label>遮罩身分證（如 A123***789 或 ***2143）*</label><input id="blIdMask" placeholder="輸入完整證號或末4碼" onblur="normalizeBlMasks()" /></div>
         <div class="form-group"><label>遮罩聯絡電話（如 0912-***-678）</label><input id="blPhoneMask" placeholder="輸入完整電話或遮罩格式" onblur="normalizeBlMasks()" /></div>
-        <div class="form-group full"><label>不良紀錄具體事由與金額說明 *</label><textarea id="blDetail" placeholder="請簡述發生時間、異常行為（例如：撥款後第一期即失聯、提供偽造薪轉明細）..."></textarea></div>
+        <div class="form-group full">
+          <label>常用事由快捷帶入（點擊自動填入下方說明，可再修改金額與細節）</label>
+          <div class="preset-btns">
+            <button type="button" class="secondary small" onclick="appendBlPreset('撥款後第一期即失聯未繳（呆帳跑帳）')">第一期失聯呆帳</button>
+            <button type="button" class="secondary small" onclick="appendBlPreset('同時向多家同業重複借貸，惡意超貸後失聯')">多家超貸詐騙</button>
+            <button type="button" class="secondary small" onclick="appendBlPreset('提供偽造薪轉明細／假在職資料')">偽造財力文件</button>
+            <button type="button" class="secondary small" onclick="appendBlPreset('疑似人頭戶／第三人代辦詐騙風險')">疑似人頭戶風險</button>
+            <button type="button" class="secondary small" onclick="appendBlPreset('惡意檢舉或威脅訴訟糾紛')">惡意訴訟糾紛</button>
+          </div>
+        </div>
+        <div class="form-group full"><label>不良紀錄具體事由與金額說明 *</label><textarea id="blDetail" placeholder="請簡述發生時間、金額與異常行為（例如：2026/12 撥款 10 萬後第一期即失聯）..."></textarea></div>
       </div>
       <div class="modal-actions">
         <button type="button" class="secondary" onclick="closeModals()">取消</button>
@@ -840,6 +874,7 @@
     let allCoopRequests = [];
     let allUsersCache = [];
     let batchParsedRows = [];
+    let selectedBlacklistIds = new Set();
     let editingUser = null;
     let activeCase = null;
     let unsubCases = null;
@@ -951,7 +986,6 @@
       return s;
     }
 
-    // 產生標準化去重鍵值（用於精準判斷重複資料）
     function buildDedupeKeys(alias, idMask, phoneMask) {
       const keys = [];
       const mAlias = maskNameValue(alias);
@@ -960,7 +994,6 @@
 
       if (mId) {
         keys.push(`ID:${mId}`);
-        // 若同一個人一次用完整遮罩 R121***637、另一次只有末3/4碼，結合姓名做比對
         const tail3 = mId.replace(/[^0-9A-Za-z]/g, "").slice(-3);
         if (mAlias && tail3.length === 3) {
           keys.push(`ALIAS_IDTAIL:${mAlias}_${tail3}`);
@@ -1219,7 +1252,6 @@
       }
     }
 
-    // === 跨業詢貸 & 黑名單比對輔助函式 ===
     function findMatchesForCustomer(idMask, phoneMask, aliasKw) {
       const cleanId = maskIdValue(idMask);
       const cleanPhone = maskPhoneValue(phoneMask);
@@ -1247,20 +1279,35 @@
       return { matchedCases, matchedBL };
     }
 
-    // === 方法一：LINE 互助群多筆批次貼上解析＋嚴格重複不建立 ===
+    // === 批次貼上解析（支援照會紀錄與黑名單＋事由＋嚴格去重） ===
+    window.toggleBatchBlFields = function() {
+      const isBL = document.getElementById("batchTargetType").value === "BLACKLIST";
+      document.getElementById("batchBlReasonType").style.display = isBL ? "" : "none";
+      document.getElementById("batchBlCustomReason").style.display = isBL ? "" : "none";
+    };
+
     window.openBatchImportModal = function() {
       document.getElementById("batchRawText").value = "";
+      document.getElementById("batchBlCustomReason").value = "";
       document.getElementById("batchSummaryBar").innerHTML = "";
       document.getElementById("batchPreviewBody").innerHTML = `<tr><td colspan="5" style="text-align:center; color:#666;">貼上群組文字後點「立即解析並比對重複資料」預覽。</td></tr>`;
       document.getElementById("btnConfirmBatch").disabled = true;
       batchParsedRows = [];
+      toggleBatchBlFields();
       document.getElementById("batchImportModal").style.display = "flex";
+    };
+
+    window.openBatchBlacklistModal = function() {
+      openBatchImportModal();
+      document.getElementById("batchTargetType").value = "BLACKLIST";
+      toggleBatchBlFields();
     };
 
     window.parseBatchGroupText = function() {
       const rawText = (document.getElementById("batchRawText").value || "").trim();
       const targetType = document.getElementById("batchTargetType").value;
-      if (!rawText) { alert("請先貼上從 LINE 互助群複製的文字"); return; }
+      const customBlReason = (document.getElementById("batchBlCustomReason").value || "").trim();
+      if (!rawText) { return; }
 
       const lines = rawText
         .split(/\r?\n/)
@@ -1273,13 +1320,12 @@
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
 
-        // 單獨的縣市標題行（如：台南、屏東）
         if (/^(台北|臺北|新北|桃園|台中|臺中|台南|臺南|高雄|基隆|新竹|嘉義|苗栗|彰化|南投|雲林|屏東|宜蘭|花蓮|台東|臺東|澎湖|金門|連江)$/.test(line)) {
           currentRegion = line;
           continue;
         }
 
-        // 格式 B：姓名在目前這行，下一行是「生日 + 完整身分證」（如：葉世銘 \n 59.5.10 R121037637）
+        // 格式 B：姓名在目前這行，下一行是「生日 + 完整身分證」
         const nextLine = lines[i + 1] || "";
         const nextIdMatch = nextLine.match(/[A-Za-z][1289][0-9]{8}/);
         if (/^[\u4e00-\u9fa5]{2,4}$/.test(line) && nextIdMatch) {
@@ -1288,25 +1334,24 @@
             currentRegion ? `地區:${currentRegion}` : "",
             birthMatch ? `生日:${birthMatch[1]}` : ""
           ].filter(Boolean);
+          const baseText = `${noteParts.join("｜")}${noteParts.length ? "｜" : ""}群組通報：${line} ${nextLine}`;
           rawItems.push({
             clientAlias: maskNameValue(line),
             clientIdMask: maskIdValue(nextIdMatch[0]),
             clientPhoneMask: "",
             targetAmount: parseAmountTokens(nextLine) || 300000,
-            noteText: `${noteParts.join("｜")}${noteParts.length ? "｜" : ""}群組通報：${line} ${nextLine}`,
+            noteText: targetType === "BLACKLIST" && customBlReason ? `${customBlReason}（${baseText}）` : baseText,
             rawDetail: `${currentRegion ? currentRegion + " " : ""}${line} ${nextLine}`
           });
           i++;
           continue;
         }
 
-        // 格式 A & C：同行含「(地區) + 姓名 + 年次/生日/證號末4碼/戶籍/職業/問件」
-        // 例：陳皇志 70 證號 8375 戶籍高雄
-        // 例：屏東恆春 張仲瑋 68 08 01 消防 有老闆有配合或呆帳嗎？
+        // 格式 A & C：同行含「(地區) + 姓名 + 年次/生日/證號末4碼/戶籍/職業/事由」
         const inlineMatch = line.match(
           /^(?:(台北|臺北|新北|桃園|台中|臺中|台南|臺南|高雄|基隆|新竹|嘉義|苗栗|彰化|南投|雲林|屏東|宜蘭|花蓮|台東|臺東|澎湖|金門|連江)[^\s]{0,4}\s+)?([\u4e00-\u9fa5]{2,4})\s+(.*)$/
         );
-        const hasSignal = /(?:證號\s*[0-9]{4}|[A-Za-z][1289][0-9]{8}|\b\d{2,3}\b|戶籍|呆帳|配合|消防)/.test(line);
+        const hasSignal = /(?:證號\s*[0-9]{4}|[A-Za-z][1289][0-9]{8}|\b\d{2,3}\b|戶籍|呆帳|配合|消防|跑帳|失聯|詐欺|假)/.test(line);
 
         if (inlineMatch && hasSignal) {
           const region = inlineMatch[1] || currentRegion;
@@ -1332,18 +1377,18 @@
             regMatch ? `戶籍:${regMatch[1]}` : ""
           ].filter(Boolean);
 
+          const baseText = `${tags.join("｜")}${tags.length ? "｜" : ""}群組通報：${line}`;
           rawItems.push({
             clientAlias: maskNameValue(name),
             clientIdMask: idMask,
             clientPhoneMask: phoneMask,
             targetAmount: parseAmountTokens(rest) || 300000,
-            noteText: `${tags.join("｜")}${tags.length ? "｜" : ""}群組通報：${line}`,
+            noteText: targetType === "BLACKLIST" && customBlReason ? `${customBlReason}（${baseText}）` : baseText,
             rawDetail: line
           });
         }
       }
 
-      // 執行嚴格去重檢查（比對資料庫現有資料 + 同一批貼上名單內部重複）
       const dbPool = targetType === "BLACKLIST"
         ? allBlacklist.filter(b => b.reviewStatus !== "REJECTED")
         : allCases;
@@ -1403,7 +1448,7 @@
           </td>
           <td data-label="半隱藏稱呼"><strong>${r.clientAlias}</strong></td>
           <td data-label="遮罩證號">${r.clientIdMask || "-"}</td>
-          <td data-label="摘要"><small>${r.noteText}</small></td>
+          <td data-label="事由與摘要"><small>${r.noteText}</small></td>
           <td data-label="去重狀態"><strong>${r.statusMsg}</strong></td>
         </tr>
       `).join("");
@@ -1415,6 +1460,7 @@
       if (!currentMember) return;
       const btn = document.getElementById("btnConfirmBatch");
       const targetType = document.getElementById("batchTargetType").value;
+      const blReasonType = document.getElementById("batchBlReasonType").value;
       const toCreate = batchParsedRows.filter(r => r.checked && !r.isDup);
 
       if (toCreate.length === 0) {
@@ -1431,7 +1477,6 @@
 
         for (let i = 0; i < toCreate.length; i++) {
           const item = toCreate[i];
-          // 寫入前再次最終比對一次，確保絕對不重複建立
           const pool = targetType === "BLACKLIST"
             ? allBlacklist.filter(b => b.reviewStatus !== "REJECTED")
             : allCases;
@@ -1443,7 +1488,7 @@
               clientAlias: item.clientAlias,
               clientIdMask: item.clientIdMask,
               clientPhoneMask: item.clientPhoneMask,
-              reasonType: "OTHER_RISK",
+              reasonType: blReasonType || "OTHER_RISK",
               detail: item.noteText,
               reviewStatus: "PENDING",
               reporterUid: currentMember.uid,
@@ -1653,7 +1698,7 @@
       document.getElementById("qcResultArea").innerHTML = html;
     };
 
-    // === 單筆登錄照會紀錄與自動決策分流（嚴格重複不建立） ===
+    // === 單筆登錄照會紀錄與自動決策分流（重複資料不建立） ===
     function parseAmountTokens(text) {
       const wanMatch = text.match(/(?:需求|額度|金額|貸款|申貸|週轉|整合)?[:：\s]*([0-9]+(?:\.[0-9]+)?)\s*萬/);
       if (wanMatch) return Math.round(parseFloat(wanMatch[1]) * 10000);
@@ -1796,7 +1841,6 @@
         return;
       }
 
-      // 第 2 點：資料有重複將不建立
       const dupRec = isDuplicateInList({ clientAlias, clientIdMask, clientPhoneMask }, allCases);
       if (dupRec) {
         alert(`偵測到重複資料！系統內已存在「${dupRec.clientAlias}（${dupRec.clientIdMask || dupRec.clientPhoneMask || "-"}）」之紀錄（案號 ${dupRec.caseNo}），依規則重複資料不予建立。`);
@@ -2208,7 +2252,13 @@
       }
     };
 
-    // === 民間黑名單庫（重複資料不建立） ===
+    // === 民間黑名單庫（含事由快捷帶入、重複不建立、批次勾選審核） ===
+    window.appendBlPreset = function(text) {
+      const box = document.getElementById("blDetail");
+      const cur = box.value.trim();
+      box.value = cur ? `${cur}；${text}` : text;
+    };
+
     window.openNewBlacklistModal = function() {
       ["blAlias", "blIdMask", "blPhoneMask", "blDetail"].forEach(id => document.getElementById(id).value = "");
       document.getElementById("blacklistModal").style.display = "flex";
@@ -2231,11 +2281,10 @@
       const detail = document.getElementById("blDetail").value.trim();
 
       if (!clientAlias || (!clientIdMask && !clientPhoneMask) || !detail) {
-        alert("請填寫對象半隱藏稱呼、遮罩證號或電話，以及具體不良紀錄說明");
+        alert("請填寫對象半隱藏稱呼、遮罩證號或電話，以及具體不良紀錄事由");
         return;
       }
 
-      // 第 2 點：黑名單若有重複將不建立
       const activePool = allBlacklist.filter(b => b.reviewStatus !== "REJECTED");
       const dupBL = isDuplicateInList({ clientAlias, clientIdMask, clientPhoneMask }, activePool);
       if (dupBL) {
@@ -2268,10 +2317,41 @@
       }
     };
 
+    function updateBlSelectedLabel() {
+      const el = document.getElementById("blSelectedCount");
+      if (el) el.textContent = `已勾選 ${selectedBlacklistIds.size} 筆`;
+    }
+
+    window.toggleBlSelect = function(entryId, checked) {
+      if (checked) selectedBlacklistIds.add(entryId);
+      else selectedBlacklistIds.delete(entryId);
+      updateBlSelectedLabel();
+    };
+
+    window.toggleSelectAllPendingBL = function(checked) {
+      const kw = (document.getElementById("blSearchInput").value || "").trim().toLowerCase();
+      const st = document.getElementById("blStatusFilter").value;
+      allBlacklist.forEach(b => {
+        if (b.reviewStatus !== "PENDING") return;
+        if (st !== "ALL" && b.reviewStatus !== st) return;
+        if (kw) {
+          const hay = `${b.clientAlias||""} ${b.clientIdMask||""} ${b.clientPhoneMask||""} ${b.detail||""} ${b.reporterAgency||""}`.toLowerCase();
+          if (!hay.includes(kw)) return;
+        }
+        if (checked) selectedBlacklistIds.add(b.id);
+        else selectedBlacklistIds.delete(b.id);
+      });
+      renderBlacklist();
+    };
+
     window.renderBlacklist = function() {
       const kw = (document.getElementById("blSearchInput").value || "").trim().toLowerCase();
       const st = document.getElementById("blStatusFilter").value;
       const isHost = currentMember && currentMember.role === "HOST";
+
+      const validIds = new Set(allBlacklist.filter(b => b.reviewStatus === "PENDING").map(b => b.id));
+      selectedBlacklistIds.forEach(id => { if (!validIds.has(id)) selectedBlacklistIds.delete(id); });
+      updateBlSelectedLabel();
 
       const filtered = allBlacklist.filter(b => {
         if (st !== "ALL" && b.reviewStatus !== st) return false;
@@ -2283,23 +2363,30 @@
       });
 
       const tbody = document.getElementById("blacklistTableBody");
-      tbody.innerHTML = filtered.length ? "" : `<tr><td colspan="6" style="text-align:center; color:#666;">目前尚無符合條件的民間黑名單紀錄。</td></tr>`;
+      const colSpan = isHost ? 7 : 6;
+      tbody.innerHTML = filtered.length ? "" : `<tr><td colspan="${colSpan}" style="text-align:center; color:#666;">目前尚無符合條件的民間黑名單紀錄。</td></tr>`;
       const stMap = { VERIFIED: "已審核確認", PENDING: "審核中", REJECTED: "已駁回" };
 
       filtered.forEach(b => {
-        let opHtml = `<small style="color:var(--muted);">${b.reviewStatus === "PENDING" ? "等待主揪審核" : "已建檔"}</small>`;
-        if (isHost && b.reviewStatus === "PENDING") {
+        const isPending = b.reviewStatus === "PENDING";
+        let opHtml = `<small style="color:var(--muted);">${isPending ? "等待主揪審核" : "已建檔"}</small>`;
+        if (isHost && isPending) {
           opHtml = `<button type="button" class="success small" onclick="reviewBlacklist('${b.id}', 'VERIFIED')">審核通過</button> <button type="button" class="danger small" onclick="reviewBlacklist('${b.id}', 'REJECTED')">駁回</button>`;
         } else if (isHost) {
           opHtml = `<button type="button" class="danger small" onclick="deleteBlacklist('${b.id}')">移除</button>`;
         }
 
+        const checkTd = isHost
+          ? `<td data-label="勾選">${isPending ? `<input type="checkbox" ${selectedBlacklistIds.has(b.id) ? "checked" : ""} onchange="toggleBlSelect('${b.id}', this.checked)" />` : "-"}</td>`
+          : "";
+
         tbody.innerHTML += `
           <tr>
+            ${checkTd}
             <td data-label="審核狀態"><span class="sub-badge sub-${b.reviewStatus}">${stMap[b.reviewStatus] || b.reviewStatus}</span></td>
             <td data-label="對象資訊"><strong>${b.clientAlias}</strong><br><small>證號：${b.clientIdMask || "-"}｜電話：${b.clientPhoneMask || "-"}</small></td>
             <td data-label="不良類型"><strong style="color:var(--danger);">${BL_REASON_MAP[b.reasonType] || b.reasonType}</strong></td>
-            <td data-label="具體事由">${b.detail}</td>
+            <td data-label="具體事由">${b.detail || "未填寫事由"}</td>
             <td data-label="提報業者">${b.reporterAgency}（${b.reporterName}）<br><small>${fmtTime(b.createdAt)}</small></td>
             <td data-label="操作">${opHtml}</td>
           </tr>
@@ -2314,7 +2401,53 @@
         reviewedBy: currentMember.displayName,
         reviewedAt: serverTimestamp()
       });
+      selectedBlacklistIds.delete(entryId);
       alert(status === "VERIFIED" ? "已核准為正式民間黑名單！" : "已駁回該筆黑名單提報。");
+    };
+
+    window.batchReviewBlacklist = async function(status) {
+      if (!currentMember || currentMember.role !== "HOST") return;
+      const ids = Array.from(selectedBlacklistIds);
+      if (ids.length === 0) {
+        alert("請先勾選要批次審核的「審核中」黑名單項目！");
+        return;
+      }
+      const label = status === "VERIFIED" ? "通過" : "駁回";
+      if (!confirm(`確定要一次${label}已勾選的 ${ids.length} 筆黑名單嗎？`)) return;
+
+      const batch = writeBatch(db);
+      ids.forEach(id => {
+        batch.update(doc(db, "blacklist_entries", id), {
+          reviewStatus: status,
+          reviewedBy: currentMember.displayName,
+          reviewedAt: serverTimestamp()
+        });
+      });
+      await batch.commit();
+      selectedBlacklistIds.clear();
+      alert(`已完成批次${label}共 ${ids.length} 筆黑名單！`);
+    };
+
+    window.approveAllPendingBlacklist = async function() {
+      if (!currentMember || currentMember.role !== "HOST") return;
+      const pendingList = allBlacklist.filter(b => b.reviewStatus === "PENDING");
+      if (pendingList.length === 0) {
+        alert("目前沒有「審核中」的黑名單項目。");
+        return;
+      }
+      if (!confirm(`確定要一鍵核准全部 ${pendingList.length} 筆「審核中」的黑名單嗎？`)) return;
+
+      const batch = writeBatch(db);
+      pendingList.forEach(b => {
+        batch.update(doc(db, "blacklist_entries", b.id), {
+          reviewStatus: "VERIFIED",
+          reviewedBy: currentMember.displayName,
+          reviewedAt: serverTimestamp()
+        });
+      });
+      await batch.commit();
+      selectedBlacklistIds.clear();
+      alert(`已一鍵核准全部 ${pendingList.length} 筆黑名單！`);
     };
 
     window.deleteBlacklist = async function(entryId) {
