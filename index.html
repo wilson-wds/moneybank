@@ -35,6 +35,7 @@
     }
     .user-bar { display: flex; align-items: center; gap: 10px; font-size: 13px; flex-wrap: wrap; }
     .role-tag { background: rgba(255,255,255,0.18); padding: 3px 10px; border-radius: 999px; font-weight: bold; }
+    .expiry-tag { background: rgba(197, 139, 24, 0.28); border: 1px solid rgba(255,255,255,0.3); padding: 3px 10px; border-radius: 999px; font-size: 12px; }
 
     .notice-strip {
       background: #fff8e1; color: #5d4000; border-bottom: 1px solid #f0d58c;
@@ -94,6 +95,7 @@
     button.secondary { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
     button.secondary:hover { background: #f0f5fa; }
     button.gold { background: var(--accent); color: #fff; }
+    button.success { background: var(--success); color: #fff; }
     button.danger { background: var(--danger); color: #fff; }
     button.small { padding: 5px 10px; font-size: 12px; }
 
@@ -110,6 +112,12 @@
     .badge-APPROVED { background: #e3f9e5; color: var(--success); }
     .badge-CLOSED { background: #d4f4dd; color: #125c2c; }
     .badge-REJECTED { background: #ffe4e6; color: var(--danger); }
+
+    .sub-badge { padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: bold; display: inline-block; }
+    .sub-ACTIVE { background: #d4f4dd; color: #125c2c; }
+    .sub-PENDING { background: #fff4cc; color: #8a5300; }
+    .sub-EXPIRED { background: #ffe4e6; color: #c62828; }
+    .sub-SUSPENDED { background: #e2e8f0; color: #334155; }
 
     .risk-tag { padding: 2px 8px; border-radius: 5px; font-size: 11.5px; font-weight: bold; display: inline-block; margin-top: 4px; }
     .risk-NORMAL { background: #eef2f6; color: #334155; }
@@ -165,6 +173,8 @@
     .slip-box { border: 2px solid #222; padding: 16px; margin-bottom: 14px; background: #fff; }
     .slip-head { display: flex; justify-content: space-between; border-bottom: 1px solid #222; padding-bottom: 8px; margin-bottom: 10px; font-weight: bold; }
 
+    .preset-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+
     @media print {
       body * { visibility: hidden; }
       #printArea, #printArea * { visibility: visible; }
@@ -203,7 +213,7 @@
   <div class="auth-overlay" id="authOverlay">
     <div class="auth-card">
       <h2 style="margin:0 0 6px; color:var(--primary-dark);">金融代辦同業互助協作平台</h2>
-      <div style="font-size:12.5px; color:var(--muted); margin-bottom:14px;" id="authBanner">極速雲端版｜支援跨同業案件媒合、防撞單與分潤試算</div>
+      <div style="font-size:12.5px; color:var(--muted); margin-bottom:14px;" id="authBanner">極速雲端版｜月租制同業互助、防撞單與分潤試算</div>
 
       <div class="auth-switch">
         <button type="button" id="btnModeLogin" onclick="setAuthMode('login')">同業登入</button>
@@ -231,12 +241,12 @@
         <div style="margin-top:16px;">
           <button type="button" class="gold" id="btnDoRegister" onclick="handleRegister()" style="width:100%; padding:11px; font-size:15px;">送出同業加入申請</button>
         </div>
-        <div style="font-size:12px; color:var(--muted); margin-top:8px;">送出後預設為「待主揪審核」，主揪開通後即可進入互助案件池。</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:8px;">送出後預設為「待主揪開通」，完成月租開通設定後即可進入互助案件池。</div>
       </div>
 
       <div id="pendingBox" style="display:none; margin-top:14px;" class="preview-box">
-        <strong style="color:var(--warning);">帳號目前為「待主揪審核（PENDING）」或停權狀態</strong>
-        <div style="margin-top:6px; font-size:13px;">請將您的帳號 UID 提供給平台主揪開通權限：</div>
+        <strong style="color:var(--danger);" id="blockReasonTitle">帳號目前為「待主揪審核」或「月租授權已到期」</strong>
+        <div style="margin-top:6px; font-size:13px;" id="blockReasonDesc">請聯繫平台主揪開通或續約月租使用期間，並提供以下帳號識別碼：</div>
         <div style="margin-top:6px; font-family:monospace; background:#fff; padding:6px 8px; border:1px solid var(--border); word-break:break-all;" id="pendingUidText">-</div>
         <div style="margin-top:10px; text-align:right;">
           <button type="button" class="secondary small" onclick="handleLogout()">登出切換帳號</button>
@@ -248,11 +258,12 @@
   <header>
     <h1>
       <span id="headerTitle">金融代辦同業互助協作平台</span>
-      <span class="pro-chip">Firebase 極速版</span>
+      <span class="pro-chip">月租營運版</span>
     </h1>
     <div class="user-bar">
       <span><strong id="uiUserName">-</strong>（<span id="uiUserAgency">-</span>）</span>
       <span class="role-tag" id="uiUserRole">-</span>
+      <span class="expiry-tag" id="uiUserExpiry">授權期限：-</span>
       <button type="button" class="secondary small" onclick="handleLogout()">登出</button>
     </div>
   </header>
@@ -267,7 +278,7 @@
   <div class="container">
     <div class="tabs">
       <button type="button" class="tab-btn active" id="tabBoard" onclick="switchTab('board')">同業互助案件池</button>
-      <button type="button" class="tab-btn host-only" id="tabHost" style="display:none;" onclick="switchTab('host')">主揪管理後台（審核與規則）</button>
+      <button type="button" class="tab-btn host-only" id="tabHost" style="display:none;" onclick="switchTab('host')">主揪管理後台（月租開通與規則）</button>
     </div>
 
     <div class="stats-grid">
@@ -334,7 +345,7 @@
           <div class="form-group"><label>平台顯示名稱</label><input id="setPlatformName" /></div>
           <div class="form-group"><label>預設原案主拆帳比例 (%)</label><input type="number" id="setSplitRatio" value="50" /></div>
           <div class="form-group"><label>預設總服務費率 (%)</label><input type="number" step="0.5" id="setFeeRate" value="8" /></div>
-          <div class="form-group"><label>新同業預設案件額度上限</label><input type="number" id="setDefaultQuota" value="10" /></div>
+          <div class="form-group"><label>月租會員預設發案額度上限</label><input type="number" id="setDefaultQuota" value="100" /></div>
           <div class="form-group full"><label>平台頂部公告與協作規範</label><input id="setAnnouncement" /></div>
         </div>
         <div class="modal-actions">
@@ -344,15 +355,75 @@
 
       <div class="panel-card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
-          <h2 style="margin:0;">同業會員審核與權限管理</h2>
+          <div>
+            <h2 style="margin:0;">同業月租授權與開通管理</h2>
+            <small style="color:var(--muted);">可針對每位同業設定開通期間、一鍵續約 +30天 / +90天 / +1年，到期後資料庫自動鎖定讀寫。</small>
+          </div>
           <button type="button" class="secondary small" onclick="loadAllUsers()">重新整理會員列表</button>
         </div>
         <table>
           <thead>
-            <tr><th>專員稱呼 / Email</th><th>所屬單位</th><th>電話</th><th>角色</th><th>狀態</th><th>發案額度</th><th>主揪操作</th></tr>
+            <tr>
+              <th>專員稱呼 / Email</th>
+              <th>所屬單位 / 電話</th>
+              <th>授權狀態</th>
+              <th>開通起訖期間</th>
+              <th>剩餘天數</th>
+              <th>發案上限</th>
+              <th>月租開通設定</th>
+            </tr>
           </thead>
           <tbody id="userTableBody"></tbody>
         </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主揪設定同業開通時間彈窗 -->
+  <div class="modal-backdrop" id="subModal">
+    <div class="modal" style="width:560px;">
+      <h2>設定同業月租開通期間</h2>
+      <div class="preview-box" id="subMemberInfo" style="margin-bottom:12px;"></div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>帳號狀態</label>
+          <select id="subStatus">
+            <option value="ACTIVE">開通啟用（ACTIVE）</option>
+            <option value="PENDING">待審核（PENDING）</option>
+            <option value="SUSPENDED">停權凍結（SUSPENDED）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>每月／期間發案上限（件）</label>
+          <input type="number" id="subQuota" value="100" />
+        </div>
+        <div class="form-group">
+          <label>本次開通起算時間</label>
+          <input type="datetime-local" id="subStartAt" />
+        </div>
+        <div class="form-group">
+          <label>月租授權到期時間 *</label>
+          <input type="datetime-local" id="subExpiresAt" />
+        </div>
+        <div class="form-group full">
+          <label>快捷延長到期日（以目前到期日或現在時間往後加）</label>
+          <div class="preset-btns">
+            <button type="button" class="secondary small" onclick="extendSubDays(7)">+7 天體驗</button>
+            <button type="button" class="gold small" onclick="extendSubDays(30)">+30 天（月租 1 個月）</button>
+            <button type="button" class="gold small" onclick="extendSubDays(90)">+90 天（季租 3 個月）</button>
+            <button type="button" class="success small" onclick="extendSubDays(365)">+365 天（年租 1 年）</button>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label>收款／方案備註（僅主揪可見）</label>
+          <input id="subNote" placeholder="例：已收 12 月月費 $2,000，匯款後五碼 12345" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary" onclick="closeModals()">取消</button>
+        <button type="button" id="btnSaveSub" onclick="saveMemberSubscription()">確認儲存開通設定</button>
       </div>
     </div>
   </div>
@@ -539,7 +610,7 @@
     import {
       getFirestore, doc, getDoc, setDoc, addDoc, updateDoc,
       collection, query, orderBy, where, onSnapshot, getDocs,
-      runTransaction, serverTimestamp
+      runTransaction, serverTimestamp, Timestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { FIREBASE_CONFIG } from "./firebase-config.js";
 
@@ -550,6 +621,8 @@
     let currentAuthUser = null;
     let currentMember = null;
     let allCases = [];
+    let allUsersCache = [];
+    let editingUser = null;
     let activeCase = null;
     let activeSecret = null;
     let unsubCases = null;
@@ -559,7 +632,7 @@
       platformName: "金融代辦同業互助協作平台",
       defaultSplitRatio: 50,
       defaultFeeRatePct: 8,
-      defaultQuota: 10,
+      defaultQuota: 100,
       announcement: "上傳聯徵與證件前請先遮罩個資；接單後方解鎖完整協作細節，嚴禁私下跳單。"
     };
 
@@ -602,13 +675,37 @@
       return new Date().toISOString().split("T")[0];
     }
 
+    function toDateObj(ts) {
+      if (!ts) return null;
+      if (typeof ts.toDate === "function") return ts.toDate();
+      if (ts instanceof Date) return ts;
+      const d = new Date(ts);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
     function fmtTime(ts) {
-      if (!ts) return "-";
-      if (typeof ts.toDate === "function") {
-        const d = ts.toDate();
-        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
-      }
-      return String(ts);
+      const d = toDateObj(ts);
+      if (!d) return "-";
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+    }
+
+    function fmtDateOnly(ts) {
+      const d = toDateObj(ts);
+      if (!d) return "未設定";
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    }
+
+    function toDatetimeLocalValue(d) {
+      if (!d) return "";
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function isMemberExpired(member) {
+      if (!member || member.role === "HOST") return false;
+      const exp = toDateObj(member.expiresAt);
+      if (!exp) return true; // 月租制：尚未設定到期日視為未開通
+      return Date.now() >= exp.getTime();
     }
 
     window.setAuthMode = function(mode) {
@@ -659,10 +756,13 @@
           phoneMasked: phoneRaw,
           role: "AGENT",
           status: "PENDING",
-          quotaLimit: 10,
+          quotaLimit: 100,
+          startAt: null,
+          expiresAt: null,
+          subNote: "",
           createdAt: serverTimestamp()
         });
-        alert("申請已送出！請通知平台主揪開通您的帳號權限。");
+        alert("申請已送出！請通知平台主揪設定您的月租開通時間。");
       } catch (err) {
         alert("申請失敗：" + err.message);
       } finally {
@@ -696,17 +796,35 @@
           phoneMasked: "",
           role: "AGENT",
           status: "PENDING",
-          quotaLimit: 10,
+          quotaLimit: 100,
+          startAt: null,
+          expiresAt: null,
+          subNote: "",
           createdAt: serverTimestamp()
         });
         uSnap = await getDoc(uRef);
       }
 
       currentMember = { uid: user.uid, ...uSnap.data() };
-      if (currentMember.status !== "ACTIVE") {
+      const isHost = currentMember.role === "HOST";
+      const expired = isMemberExpired(currentMember);
+
+      if (currentMember.status !== "ACTIVE" || (!isHost && expired)) {
         document.getElementById("authOverlay").style.display = "flex";
         document.getElementById("pendingBox").style.display = "block";
         document.getElementById("pendingUidText").textContent = user.uid;
+
+        if (currentMember.status === "SUSPENDED") {
+          document.getElementById("blockReasonTitle").textContent = "您的帳號目前已被停權凍結";
+          document.getElementById("blockReasonDesc").textContent = "如有疑問請聯繫平台主揪確認帳號狀態：";
+        } else if (currentMember.status === "ACTIVE" && expired) {
+          const expStr = currentMember.expiresAt ? fmtTime(currentMember.expiresAt) : "尚未設定開通期間";
+          document.getElementById("blockReasonTitle").textContent = `您的月租授權已到期（到期時間：${expStr}）`;
+          document.getElementById("blockReasonDesc").textContent = "請聯繫平台主揪續約並延長開通時間，完成後重新整理即可恢復使用：";
+        } else {
+          document.getElementById("blockReasonTitle").textContent = "帳號尚待主揪開通月租權限";
+          document.getElementById("blockReasonDesc").textContent = "請通知平台主揪設定您的開通期間與權限：";
+        }
         return;
       }
 
@@ -714,10 +832,17 @@
       document.getElementById("pendingBox").style.display = "none";
       document.getElementById("uiUserName").textContent = currentMember.displayName || user.email;
       document.getElementById("uiUserAgency").textContent = currentMember.agencyName || "-";
-      const roleMap = { HOST: "平台主揪", AGENT: "合作同業", AUDITOR: "查帳稽核" };
+      const roleMap = { HOST: "平台主揪", AGENT: "月租同業", AUDITOR: "查帳稽核" };
       document.getElementById("uiUserRole").textContent = roleMap[currentMember.role] || currentMember.role;
 
-      const isHost = currentMember.role === "HOST";
+      if (isHost) {
+        document.getElementById("uiUserExpiry").textContent = "最高管理權限（永久）";
+      } else {
+        const expDate = toDateObj(currentMember.expiresAt);
+        const daysLeft = expDate ? Math.max(0, Math.ceil((expDate.getTime() - Date.now()) / 86400000)) : 0;
+        document.getElementById("uiUserExpiry").textContent = `到期：${fmtDateOnly(expDate)}（剩 ${daysLeft} 天）`;
+      }
+
       document.querySelectorAll(".host-only").forEach(el => el.style.display = isHost ? "" : "none");
 
       await loadPlatformSettings();
@@ -747,7 +872,7 @@
         platformName: document.getElementById("setPlatformName").value.trim() || "金融代辦同業互助協作平台",
         defaultSplitRatio: Number(document.getElementById("setSplitRatio").value || 50),
         defaultFeeRatePct: Number(document.getElementById("setFeeRate").value || 8),
-        defaultQuota: Number(document.getElementById("setDefaultQuota").value || 10),
+        defaultQuota: Number(document.getElementById("setDefaultQuota").value || 100),
         announcement: document.getElementById("setAnnouncement").value.trim(),
         updatedAt: serverTimestamp()
       };
@@ -860,37 +985,128 @@
     window.loadAllUsers = async function() {
       if (!currentMember || currentMember.role !== "HOST") return;
       const snap = await getDocs(collection(db, "users"));
+      allUsersCache = [];
+      snap.forEach(d => allUsersCache.push({ uid: d.id, ...d.data() }));
+
       const tbody = document.getElementById("userTableBody");
       tbody.innerHTML = "";
-      const roleMap = { HOST: "平台主揪", AGENT: "合作同業", AUDITOR: "查帳稽核" };
-      const stMap = { ACTIVE: "已開通", PENDING: "待審核", SUSPENDED: "已停權" };
 
-      snap.forEach(d => {
-        const u = d.data();
-        const uid = d.id;
-        const nextStatus = u.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE";
-        const btnLabel = u.status === "ACTIVE" ? "停權" : "開通啟用";
-        const btnClass = u.status === "ACTIVE" ? "danger small" : "gold small";
+      allUsersCache.forEach(u => {
+        const isHostRow = u.role === "HOST";
+        const expDate = toDateObj(u.expiresAt);
+        const startDate = toDateObj(u.startAt);
+        const expired = !isHostRow && (!expDate || Date.now() >= expDate.getTime());
+
+        let badgeClass = "sub-PENDING";
+        let badgeLabel = "待開通";
+        if (isHostRow) {
+          badgeClass = "sub-ACTIVE";
+          badgeLabel = "平台主揪（永久）";
+        } else if (u.status === "SUSPENDED") {
+          badgeClass = "sub-SUSPENDED";
+          badgeLabel = "已停權";
+        } else if (u.status === "ACTIVE" && !expired) {
+          badgeClass = "sub-ACTIVE";
+          badgeLabel = "月租開通中";
+        } else if (u.status === "ACTIVE" && expired) {
+          badgeClass = "sub-EXPIRED";
+          badgeLabel = "已到期鎖定";
+        }
+
+        let periodHtml = isHostRow ? "永久有效" : `起：${fmtDateOnly(startDate)}<br>迄：<strong>${fmtDateOnly(expDate)}</strong>`;
+        let daysHtml = "-";
+        if (isHostRow) {
+          daysHtml = "永久";
+        } else if (expDate) {
+          const diffDays = Math.ceil((expDate.getTime() - Date.now()) / 86400000);
+          daysHtml = diffDays > 0 ? `<strong style="color:var(--success);">${diffDays} 天</strong>` : `<strong style="color:var(--danger);">已過期 ${Math.abs(diffDays)} 天</strong>`;
+        } else {
+          daysHtml = `<span style="color:var(--warning);">未設定</span>`;
+        }
+
         tbody.innerHTML += `
           <tr>
-            <td data-label="稱呼 / Email"><strong>${u.displayName || "-"}</strong><br><small>${u.email || uid}</small></td>
-            <td data-label="所屬單位">${u.agencyName || "-"}</td>
-            <td data-label="電話">${u.phoneMasked || "-"}</td>
-            <td data-label="角色">${roleMap[u.role] || u.role}</td>
-            <td data-label="狀態"><strong>${stMap[u.status] || u.status}</strong></td>
-            <td data-label="發案額度">${u.quotaLimit || 10} 件</td>
-            <td data-label="操作">
-              ${uid === currentMember.uid ? "<small>目前主揪</small>" : `<button type="button" class="${btnClass}" onclick="toggleMemberStatus('${uid}', '${nextStatus}')">${btnLabel}</button>`}
+            <td data-label="專員 / Email"><strong>${u.displayName || "-"}</strong><br><small>${u.email || u.uid}</small>${u.subNote ? `<br><small style="color:var(--info);">備註：${u.subNote}</small>` : ""}</td>
+            <td data-label="單位 / 電話">${u.agencyName || "-"}<br><small>${u.phoneMasked || "-"}</small></td>
+            <td data-label="授權狀態"><span class="sub-badge ${badgeClass}">${badgeLabel}</span></td>
+            <td data-label="開通期間"><small>${periodHtml}</small></td>
+            <td data-label="剩餘天數">${daysHtml}</td>
+            <td data-label="發案上限">${isHostRow ? "無上限" : (u.quotaLimit || 100) + " 件"}</td>
+            <td data-label="月租設定">
+              ${isHostRow ? "<small>最高管理者</small>" : `<button type="button" class="gold small" onclick="openSubModal('${u.uid}')">設定開通時間</button>`}
             </td>
           </tr>
         `;
       });
     };
 
-    window.toggleMemberStatus = async function(uid, nextStatus) {
-      await updateDoc(doc(db, "users", uid), { status: nextStatus, updatedAt: serverTimestamp() });
-      await loadAllUsers();
-      alert("同業帳號狀態已更新！");
+    window.openSubModal = function(uid) {
+      const u = allUsersCache.find(x => x.uid === uid);
+      if (!u) return;
+      editingUser = u;
+
+      document.getElementById("subMemberInfo").innerHTML = `
+        <div><strong>同業專員：</strong>${u.displayName || "-"}（${u.agencyName || "-"}）</div>
+        <div><strong>登入帳號：</strong>${u.email || uid}　<strong>電話：</strong>${u.phoneMasked || "-"}</div>
+      `;
+      document.getElementById("subStatus").value = u.status === "SUSPENDED" ? "SUSPENDED" : "ACTIVE";
+      document.getElementById("subQuota").value = u.quotaLimit || platformSettings.defaultQuota || 100;
+      document.getElementById("subNote").value = u.subNote || "";
+
+      const now = new Date();
+      const startObj = toDateObj(u.startAt) || now;
+      const expObj = toDateObj(u.expiresAt) || new Date(now.getTime() + 30 * 86400000);
+
+      document.getElementById("subStartAt").value = toDatetimeLocalValue(startObj);
+      document.getElementById("subExpiresAt").value = toDatetimeLocalValue(expObj);
+      document.getElementById("subModal").style.display = "flex";
+    };
+
+    window.extendSubDays = function(days) {
+      const curVal = document.getElementById("subExpiresAt").value;
+      const baseTime = curVal ? Math.max(Date.now(), new Date(curVal).getTime()) : Date.now();
+      const nextDate = new Date(baseTime + days * 86400000);
+      if (!document.getElementById("subStartAt").value) {
+        document.getElementById("subStartAt").value = toDatetimeLocalValue(new Date());
+      }
+      document.getElementById("subStatus").value = "ACTIVE";
+      document.getElementById("subExpiresAt").value = toDatetimeLocalValue(nextDate);
+    };
+
+    window.saveMemberSubscription = async function() {
+      if (!editingUser || !currentMember || currentMember.role !== "HOST") return;
+      const btn = document.getElementById("btnSaveSub");
+      const status = document.getElementById("subStatus").value;
+      const quotaLimit = Math.max(1, Number(document.getElementById("subQuota").value || 100));
+      const startVal = document.getElementById("subStartAt").value;
+      const expVal = document.getElementById("subExpiresAt").value;
+      const subNote = document.getElementById("subNote").value.trim();
+
+      if (status === "ACTIVE" && !expVal) {
+        alert("開通狀態下必須設定月租到期時間！");
+        return;
+      }
+
+      try {
+        btn.disabled = true;
+        btn.textContent = "儲存中...";
+        await updateDoc(doc(db, "users", editingUser.uid), {
+          status,
+          quotaLimit,
+          startAt: startVal ? Timestamp.fromDate(new Date(startVal)) : serverTimestamp(),
+          expiresAt: expVal ? Timestamp.fromDate(new Date(expVal)) : null,
+          subNote,
+          updatedAt: serverTimestamp()
+        });
+        document.getElementById("subModal").style.display = "none";
+        await loadAllUsers();
+        alert(`已更新「${editingUser.displayName}」的月租開通設定！`);
+      } catch (err) {
+        alert("儲存失敗：" + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "確認儲存開通設定";
+      }
     };
 
     // === LINE 對話文字一鍵智慧解析 ===
@@ -974,7 +1190,7 @@
       if (!currentMember) return;
 
       const myCasesCount = allCases.filter(c => c.ownerUid === currentMember.uid).length;
-      const quota = Number(currentMember.quotaLimit || platformSettings.defaultQuota || 10);
+      const quota = Number(currentMember.quotaLimit || platformSettings.defaultQuota || 100);
       if (currentMember.role !== "HOST" && myCasesCount >= quota) {
         alert(`您目前的發案額度上限為 ${quota} 件，請聯繫平台主揪提升方案額度！`);
         return;
@@ -1139,7 +1355,6 @@
       document.getElementById("detailModal").style.display = "flex";
     };
 
-    // === 原子交易搶單鎖定（Firestore runTransaction 防撞單） ===
     window.acceptCase = async function() {
       if (!activeCase || !currentMember) return;
       const btn = document.getElementById("btnAcceptCase");
@@ -1351,7 +1566,7 @@
     };
 
     window.closeModals = function() {
-      ["calcModal", "newCaseModal", "detailModal", "printModal"].forEach(id => {
+      ["calcModal", "newCaseModal", "detailModal", "printModal", "subModal"].forEach(id => {
         document.getElementById(id).style.display = "none";
       });
       if (unsubLogs) { unsubLogs(); unsubLogs = null; }

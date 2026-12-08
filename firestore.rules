@@ -10,14 +10,24 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
+    function isHost() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc().status == 'ACTIVE'
+        && userDoc().role == 'HOST';
+    }
+
+    function isNotExpired() {
+      return !('expiresAt' in userDoc())
+        || userDoc().expiresAt == null
+        || request.time < userDoc().expiresAt;
+    }
+
     function isActiveMember() {
       return isSignedIn()
         && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        && userDoc().status == 'ACTIVE';
-    }
-
-    function isHost() {
-      return isActiveMember() && userDoc().role == 'HOST';
+        && userDoc().status == 'ACTIVE'
+        && (userDoc().role == 'HOST' || isNotExpired());
     }
 
     function isCaseParty(caseData) {
@@ -28,7 +38,7 @@ service cloud.firestore {
       );
     }
 
-    // 1. 會員資料：本人或主揪可讀；新註冊預設 AGENT + PENDING；僅主揪可審核與改角色
+    // 1. 會員資料：本人或主揪可讀；新註冊預設 AGENT + PENDING；僅主揪可審核、改角色與設定月租到期日
     match /users/{uid} {
       allow read: if isSignedIn() && (request.auth.uid == uid || isHost());
       allow create: if isSignedIn()
@@ -39,17 +49,18 @@ service cloud.firestore {
         || (isActiveMember()
             && request.auth.uid == uid
             && request.resource.data.role == resource.data.role
-            && request.resource.data.status == resource.data.status);
+            && request.resource.data.status == resource.data.status
+            && request.resource.data.expiresAt == resource.data.expiresAt);
       allow delete: if false;
     }
 
-    // 2. 平台規則設定：啟用會員可讀，僅主揪可寫
+    // 2. 平台規則設定：啟用且未過期會員可讀，僅主揪可寫
     match /platform_settings/{docId} {
       allow read: if isActiveMember();
       allow write: if isHost();
     }
 
-    // 3. 互助案件主表：啟用會員可讀；發案綁定自己；搶單協作僅能從 OPEN -> IN_PROGRESS 並寫入自己為 partnerUid
+    // 3. 互助案件主表：啟用且未過期會員可讀；發案綁定自己；搶單協作僅能從 OPEN -> IN_PROGRESS 並寫入自己為 partnerUid
     match /cases/{caseId} {
       allow read: if isActiveMember();
 
@@ -84,7 +95,7 @@ service cloud.firestore {
       allow delete: if isHost();
     }
 
-    // 5. 協作與分潤歷程紀錄：啟用會員可讀，可新增不可事後竄改
+    // 5. 協作與分潤歷程紀錄：啟用且未過期會員可讀，可新增不可事後竄改
     match /case_logs/{logId} {
       allow read: if isActiveMember();
       allow create: if isActiveMember() && userDoc().role in ['HOST', 'AGENT'];

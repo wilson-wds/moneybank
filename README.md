@@ -1,14 +1,13 @@
-# 金融代辦同業互助協作平台（GitHub + Firebase 極速版）
+# 金融代辦同業互助協作平台（GitHub + Firebase 月租營運版）
 
-`firebase-config.js` 已預先寫入 `moneybank-38691` 專案金鑰，可直接上傳上線。
+已內建 `moneybank-38691` 專案金鑰與 **月租制開通期間控管**。
 
-## 上線 3 步驟
+## 更新上線 2 步驟
 
-1. **上傳至 GitHub 倉庫**：將 `index.html`、`firebase-config.js`、`firestore.rules`、`README.md` 上傳到您的 GitHub 倉庫並按 **Commit changes**（確認倉庫 **Settings -> Pages** 已開啟）。
-2. **發布 Firestore 安全規則**：到 Firebase Console（`moneybank-38691`）-> **Firestore Database -> 規則（Rules）**，將 `firestore.rules` 的內容完整貼上並按 **發布**。
-3. **開通主揪（HOST）最高權限帳號**：
-   - 開啟您的 GitHub Pages 網址，點「申請加入同業池」註冊您的主揪帳號（畫面會顯示您的 `User UID`）。
-   - 到 Firebase Console -> **Firestore Database -> 資料 -> `users`** 集合，點選該 `UID` 文件：
-     - 將 `role` 改為 `HOST`
-     - 將 `status` 改為 `ACTIVE`
-   - 重新整理網頁，即可看到頂部出現「**主揪管理後台（審核與規則）**」，之後新註冊的同業都可以直接在網頁後台一鍵開通或停權。
+1. **覆蓋 GitHub 檔案**：將 `index.html`、`firebase-config.js`、`firestore.rules`、`README.md` 上傳至 `wilson-wds/moneybank` 倉庫覆蓋。
+2. **更新 Firestore 安全規則**：到 Firebase Console（`moneybank-38691`）-> **Firestore Database -> 規則（Rules）**，貼上最新版 `firestore.rules` 並按 **發布**（加入 `request.time < userDoc().expiresAt` 伺服器時間驗證，到期會員無法繞過前端存取資料）。
+
+## 月租開通操作說明
+
+- 主揪帳號（`role == 'HOST'`）不受月租到期日限制，頂部顯示「最高管理權限（永久）」。
+- 進入「**主揪管理後台（月租開通與規則）**」，點選同業右側的「**設定開通時間**」，即可自由設定起訖日期時間，或一鍵延長 `+7天`、`+30天（月租）`、`+90天（季租）`、`+365天（年租）`並記錄收款備註。
