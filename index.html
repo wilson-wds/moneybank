@@ -43,7 +43,7 @@
       align-items: center; flex-wrap: wrap; gap: 8px;
     }
 
-    .container { max-width: 1320px; margin: 18px auto; padding: 0 16px; }
+    .container { max-width: 1340px; margin: 18px auto; padding: 0 16px; }
     .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
     .tab-btn {
       background: #fff; color: var(--primary); border: 1px solid var(--border);
@@ -125,11 +125,14 @@
     .sub-SUSPENDED { background: #e2e8f0; color: #334155; }
 
     .risk-tag { padding: 2px 8px; border-radius: 5px; font-size: 11.5px; font-weight: bold; display: inline-block; margin-top: 3px; margin-right: 4px; }
-    .risk-NORMAL, .risk-VERIFIED_OK { background: #e3f9e5; color: #1b7a3d; }
+    .risk-NORMAL, .risk-VERIFIED_OK, .risk-WORK_VERIFIED { background: #e3f9e5; color: #1b7a3d; }
     .risk-HIGH_DBR, .risk-THIRD_PARTY_ANSWER { background: #fff3cd; color: #856404; }
-    .risk-RECENT_INQUIRY, .risk-UNREACHABLE { background: #e0f2fe; color: #0369a1; }
-    .risk-THIN_FILE { background: #f3e8ff; color: #6b21a8; }
-    .risk-ALERT, .risk-COMPANY_NOT_FOUND, .risk-UNAWARE_AMOUNT, .risk-REFUSED_VERIFY { background: #fee2e2; color: #b91c1c; }
+    .risk-RECENT_INQUIRY, .risk-UNREACHABLE, .risk-MULTI_SHOPPING { background: #e0f2fe; color: #0369a1; }
+    .risk-THIN_FILE, .risk-RENAMED_ALIAS { background: #e0e7ff; color: #3730a3; }
+    .risk-ALERT, .risk-COMPANY_NOT_FOUND, .risk-UNAWARE_AMOUNT, .risk-REFUSED_VERIFY, .risk-FUGITIVE_FAKE_ID, .risk-POLICE_LEGAL_RISK { background: #fee2e2; color: #b91c1c; }
+    .risk-WANTED_BOUNTY { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+    .risk-RUNAWAY_FLIP { background: #ffedd5; color: #9a3412; }
+    .risk-FAMILY_DISCLAIMED { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
 
     .smart-box {
       background: #f0f7ff; border: 1px dashed #6ea8fe; border-radius: 8px;
@@ -156,7 +159,7 @@
       align-items: center; justify-content: center; z-index: 100; padding: 12px;
     }
     .modal {
-      background: #fff; width: 880px; max-width: 96vw; max-height: 92vh; overflow-y: auto;
+      background: #fff; width: 920px; max-width: 96vw; max-height: 92vh; overflow-y: auto;
       border-radius: 10px; border-top: 6px solid var(--primary); padding: 22px;
       box-shadow: 0 12px 32px rgba(0,0,0,0.24);
     }
@@ -234,7 +237,7 @@
   <div class="auth-overlay" id="authOverlay">
     <div class="auth-card">
       <h2 style="margin:0 0 6px; color:var(--primary-dark);">同業照會徵信與風控協作平台</h2>
-      <div style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">極速雲端版｜同業照會聯防、民間黑名單比對、半隱藏授權解鎖</div>
+      <div style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">極速雲端版｜同業照會聯防、高危情資與黑名單比對、半隱藏授權解鎖</div>
 
       <div class="auth-switch">
         <button type="button" id="btnModeLogin" onclick="setAuthMode('login')">業主登入</button>
@@ -279,7 +282,7 @@
   <header>
     <h1>
       <span id="headerTitle">同業照會徵信與風控協作平台</span>
-      <span class="pro-chip">風控聯防版</span>
+      <span class="pro-chip">情資聯防 v7</span>
     </h1>
     <div class="user-bar">
       <span><strong id="uiUserName">-</strong>（<span id="uiUserAgency">-</span>）</span>
@@ -292,7 +295,7 @@
   <div class="notice-strip">
     <div id="uiAnnouncement"><strong>【同業照會規範】</strong> 登錄客戶請先遮罩證號與電話；跨業查看完整照會紀錄須經原登錄業主同意開啟並留存日誌。</div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button type="button" class="gold small" onclick="openQuickCheckModal()">一鍵徵信／黑名單快篩</button>
+      <button type="button" class="gold small" onclick="openQuickCheckModal()">一鍵徵信／黑名單／車牌快篩</button>
       <button type="button" class="secondary small" onclick="openCalcModal()">額度與分潤試算器</button>
     </div>
   </div>
@@ -311,7 +314,7 @@
     </div>
 
     <div class="stats-grid">
-      <div class="stat-card"><div class="label">平台累積照會案件</div><div class="value" id="statTotal">0 件</div></div>
+      <div class="stat-card"><div class="label">平台累積照會與情資</div><div class="value" id="statTotal">0 件</div></div>
       <div class="stat-card warn"><div class="label">風控異常鎖定（待覆核）</div><div class="value" id="statRiskHold">0 件</div></div>
       <div class="stat-card accent"><div class="label">已確認民間黑名單</div><div class="value" id="statBlacklist">0 筆</div></div>
       <div class="stat-card success"><div class="label">已結算協作分潤總額</div><div class="value" id="statComm">$0</div></div>
@@ -324,11 +327,11 @@
         <button type="button" class="chip-btn active" id="chipALL" onclick="setQuickFilter('ALL')">全部紀錄</button>
         <button type="button" class="chip-btn" id="chipMY" onclick="setQuickFilter('MY')">我登錄 / 我已獲准協作</button>
         <button type="button" class="chip-btn" id="chipRISK_HOLD" onclick="setQuickFilter('RISK_HOLD')">異常標記鎖定中</button>
-        <button type="button" class="chip-btn" id="chipCOOP_OPEN" onclick="setQuickFilter('COOP_OPEN')">開放同業協作</button>
+        <button type="button" class="chip-btn" id="chipBOUNTY" onclick="setQuickFilter('BOUNTY')">★重點協尋／懸賞</button>
       </div>
 
       <div class="toolbar">
-        <input class="grow" id="searchInput" placeholder="搜尋案號、半隱藏稱呼、遮罩證號(如 N123***789 或 ***2143)、電話末碼或登錄業者..." oninput="renderCases()" />
+        <input class="grow" id="searchInput" placeholder="搜尋案號、姓名／曾用名、遮罩證號／末3~5碼、車牌(如 7002-D6)或登錄業者..." oninput="renderCases()" />
         <select id="categoryFilter" onchange="renderCases()">
           <option value="ALL">全部借貸類別</option>
           <option value="PERSONAL_CREDIT">民間／銀行信貸</option>
@@ -348,7 +351,7 @@
           <option value="REJECTED">照會婉拒／退件</option>
         </select>
         <button type="button" class="secondary" onclick="exportCasesCSV()">匯出清冊</button>
-        <button type="button" class="gold" onclick="openBatchImportModal()">+ 批次匯入群組名單</button>
+        <button type="button" class="gold" onclick="openBatchImportModal()">+ 批次匯入群組情資</button>
         <button type="button" onclick="openNewCaseModal()">+ 單筆登錄照會</button>
       </div>
 
@@ -357,8 +360,8 @@
           <tr>
             <th>決策狀態 / 登錄日</th>
             <th>案號 / 借貸別</th>
-            <th>客戶半隱藏資訊</th>
-            <th>結構化照會標籤與摘要</th>
+            <th>客戶半隱藏資訊（含曾用名/車牌）</th>
+            <th>高危情資標籤與摘要</th>
             <th>同業詢貸／黑名單警訊</th>
             <th>登錄業者 / 協作狀態</th>
             <th>操作</th>
@@ -395,7 +398,7 @@
     <!-- 分頁 3：民間黑名單聯防庫 -->
     <div id="viewBlacklist" style="display:none;">
       <div class="toolbar">
-        <input class="grow" id="blSearchInput" placeholder="輸入姓名關鍵字、遮罩證號(如 A123***789 或 ***2143)、事由或電話末碼比對民間黑名單..." oninput="renderBlacklist()" />
+        <input class="grow" id="blSearchInput" placeholder="輸入本名／曾用名、遮罩證號／末3~5碼、車牌或事由關鍵字比對民間黑名單..." oninput="renderBlacklist()" />
         <select id="blStatusFilter" onchange="renderBlacklist()">
           <option value="ALL">全部黑名單狀態</option>
           <option value="VERIFIED">已審核確認（正式黑名單）</option>
@@ -425,9 +428,9 @@
           <tr>
             <th class="host-only" style="width:44px; display:none;"><input type="checkbox" id="blCheckAllBox" onchange="toggleSelectAllPendingBL(this.checked)" /></th>
             <th>審核狀態</th>
-            <th>對象半隱藏資訊</th>
-            <th>不良紀錄類型</th>
-            <th>具體事由與金額</th>
+            <th>對象半隱藏資訊（含曾用名/車牌）</th>
+            <th>不良類型與高危標籤</th>
+            <th>具體事由與懸賞／車籍說明</th>
             <th>提報業者 / 時間</th>
             <th>操作</th>
           </tr>
@@ -462,7 +465,7 @@
       </div>
 
       <div class="panel-card">
-        <h2 style="margin:0;">結構化照會異常標籤分佈統計</h2>
+        <h2 style="margin:0;">結構化照會與高危情資標籤分佈統計</h2>
         <div class="calc-grid" id="tagStatsGrid"></div>
       </div>
     </div>
@@ -509,15 +512,15 @@
     </div>
   </div>
 
-  <!-- 彈窗：LINE 群組多筆批次貼上匯入（支援黑名單事由＋重複資料不建立） -->
+  <!-- 彈窗：LINE 群組多筆批次貼上匯入（支援 7 類高危情資自動解析＋重複資料不建立） -->
   <div class="modal-backdrop" id="batchImportModal">
-    <div class="modal" style="width:940px;">
-      <h2>LINE 互助群多筆名單批次貼上匯入（自動遮罩＋重複資料不建立）</h2>
+    <div class="modal" style="width:960px;">
+      <h2>LINE 互助群情資批次貼上匯入（支援改名／車牌／懸賞／報警／家人聲明＋重複不建立）</h2>
       <div class="smart-box">
         <div style="font-size:13px; font-weight:bold; color:var(--primary-dark); margin-bottom:6px;">
-          直接從 LINE 互助群整段複製貼上（自動過濾時間戳記與雜訊；若同行有寫事由會自動擷取，亦可統一補充事由）：
+          直接貼上群組整段名單或分類整理情資，系統自動擷取本名、曾用名、證號／末3~5碼、車牌、懸賞金額與高危標籤：
         </div>
-        <textarea id="batchRawText" style="min-height:125px; width:100%;" placeholder="支援格式範例：&#10;陳皇志 70 證號 8375 戶籍高雄 惡意失聯呆帳&#10;屏東恆春 張仲瑋 68 08 01 消防 有老闆有配合或呆帳嗎？&#10;台南&#10;葉世銘&#10;59.5.10 R121037637"></textarea>
+        <textarea id="batchRawText" style="min-height:135px; width:100%;" placeholder="支援所有群組情資格式（貼整段長文或條列名單皆可）：&#10;• *黃晉祥：證號末 5 碼 19311，住新北三重，紅包奉上&#10;• 謝仲信（原名：謝孟霖，改二次：謝秉翰，79.11.15，後 4 碼 2288，高雄）&#10;• 洪豪逸（台南，D123268077）：深灰 HONDA K12（7002-D6）、三陽 JET SL（PCB-3316）"></textarea>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:10px; flex-wrap:wrap;">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1;">
             <label style="font-size:13px; font-weight:bold;">匯入目標：</label>
@@ -529,10 +532,10 @@
               <option value="DEFAULT_RUNAWAY">惡意失聯／跑帳呆帳</option>
               <option value="FAKE_DOCS">偽造財力／假證件／人頭戶</option>
               <option value="MULTI_BORROW_FRAUD">多家同業重複借貸詐騙</option>
-              <option value="LEGAL_DISPUTE">惡意檢舉／訴訟糾紛</option>
+              <option value="LEGAL_DISPUTE">惡意檢舉／報警／訴訟糾紛</option>
               <option value="OTHER_RISK">其他嚴重信用異常</option>
             </select>
-            <input id="batchBlCustomReason" style="display:none; min-width:210px; flex:1;" placeholder="統一補充黑名單事由（例：群組通報惡意呆帳失聯）" oninput="parseBatchGroupText()" />
+            <input id="batchBlCustomReason" style="display:none; min-width:210px; flex:1;" placeholder="統一補充黑名單事由（選填，系統亦會保留原行描述）" oninput="parseBatchGroupText()" />
           </div>
           <button type="button" class="gold" onclick="parseBatchGroupText()">立即解析並比對重複資料</button>
         </div>
@@ -540,14 +543,14 @@
 
       <div id="batchSummaryBar" style="margin-bottom:10px; font-size:13.5px;"></div>
 
-      <div style="max-height:320px; overflow-y:auto;">
+      <div style="max-height:330px; overflow-y:auto;">
         <table>
           <thead>
             <tr>
-              <th style="width:52px;">匯入</th>
-              <th>半隱藏稱呼</th>
-              <th>遮罩證號</th>
-              <th>事由與摘要</th>
+              <th style="width:48px;">匯入</th>
+              <th>本名／曾用名</th>
+              <th>證號／車牌</th>
+              <th>高危情資標籤與事由摘要</th>
               <th>去重比對結果（重複將不建立）</th>
             </tr>
           </thead>
@@ -564,17 +567,17 @@
     </div>
   </div>
 
-  <!-- 彈窗 A：一鍵徵信／黑名單快篩 -->
+  <!-- 彈窗 A：一鍵徵信／黑名單／車牌快篩 -->
   <div class="modal-backdrop" id="quickCheckModal">
-    <div class="modal" style="width:680px;">
-      <h2>一鍵查詢同業詢貸紀錄與民間黑名單</h2>
+    <div class="modal" style="width:700px;">
+      <h2>一鍵查詢同業詢貸紀錄、民間黑名單與車牌／曾用名</h2>
       <div class="form-grid">
-        <div class="form-group"><label>客戶姓氏／稱呼關鍵字</label><input id="qcName" placeholder="例：王先生 或 陳皇志" oninput="runQuickCheck()" /></div>
-        <div class="form-group"><label>身分證字號或末4碼</label><input id="qcId" placeholder="例：R121037637 或 8375" oninput="runQuickCheck()" /></div>
-        <div class="form-group full"><label>手機號碼或末3碼</label><input id="qcPhone" placeholder="例：0912345678 或 678" oninput="runQuickCheck()" /></div>
+        <div class="form-group"><label>客戶本名／曾用名／綽號</label><input id="qcName" placeholder="例：謝仲信、謝孟霖 或 小黑" oninput="runQuickCheck()" /></div>
+        <div class="form-group"><label>身分證字號或末 3～5 碼</label><input id="qcId" placeholder="例：D122493101、19311 或 313" oninput="runQuickCheck()" /></div>
+        <div class="form-group full"><label>手機號碼或車牌號碼</label><input id="qcPhone" placeholder="例：0912345678、7002-D6 或 PCB-3316" oninput="runQuickCheck()" /></div>
       </div>
       <div id="qcResultArea" style="margin-top:12px;">
-        <div class="preview-box" style="color:var(--muted);">請輸入任一條件（姓氏、身分證／末4碼或手機），系統將即時比對平台內「其他業主登錄的詢貸紀錄」與「民間黑名單庫」。</div>
+        <div class="preview-box" style="color:var(--muted);">請輸入任一條件（本名／曾用名、證號／末3~5碼、手機或車牌），系統將即時比對平台內「其他業主登錄的詢貸紀錄」與「民間黑名單庫」。</div>
       </div>
       <div class="modal-actions">
         <button type="button" class="secondary" onclick="closeModals()">關閉</button>
@@ -582,7 +585,7 @@
     </div>
   </div>
 
-  <!-- 彈窗 B：單筆登錄照會／詢貸紀錄（重複資料不建立） -->
+  <!-- 彈窗 B：單筆登錄照會／詢貸紀錄 -->
   <div class="modal-backdrop" id="newCaseModal">
     <div class="modal">
       <h2>單筆登錄客戶照會與詢貸風控紀錄</h2>
@@ -593,7 +596,7 @@
         </div>
         <textarea id="lineSmartText" style="min-height:66px; width:100%;" placeholder="例：&#10;姓名：王大明&#10;電話：0912345678&#10;身分證：N123456789&#10;需求金額：30萬&#10;月收：55000&#10;負債：信貸20萬&#10;狀況：急需週轉金"></textarea>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:8px; flex-wrap:wrap;">
-          <small style="color:var(--muted);">若系統內已有相同遮罩證號或手機之紀錄，將阻擋重複建立</small>
+          <small style="color:var(--muted);">若系統內已有相同遮罩證號、曾用名或車牌之紀錄，將阻擋重複建立</small>
           <button type="button" class="gold small" onclick="parseLineSmartText()">一鍵解析並比對重複</button>
         </div>
       </div>
@@ -613,7 +616,7 @@
             <option value="OTHER">其他借貸</option>
           </select>
         </div>
-        <div class="form-group"><label>遮罩身分證（如 N123***789 或 ***8375）*</label><input id="ncIdMask" placeholder="輸入完整證號或末4碼自動轉換" onblur="normalizeMaskInputs(); checkDuplicateAndBlacklist();" /></div>
+        <div class="form-group"><label>遮罩身分證（如 N123***789 或 ***8375）*</label><input id="ncIdMask" placeholder="輸入完整證號或末3~5碼自動轉換" onblur="normalizeMaskInputs(); checkDuplicateAndBlacklist();" /></div>
         <div class="form-group"><label>遮罩聯絡電話（如 0912-***-678）</label><input id="ncPhoneMask" placeholder="輸入完整電話或遮罩格式自動轉換" onblur="normalizeMaskInputs(); checkDuplicateAndBlacklist();" /></div>
         <div class="form-group"><label>詢問借貸金額 (元) *</label><input type="number" id="ncAmount" value="300000" /></div>
         <div class="form-group"><label>月收入概估 (元)</label><input type="number" id="ncIncome" value="50000" /></div>
@@ -627,7 +630,7 @@
         </div>
 
         <div class="form-group full">
-          <label>結構化照會紀錄標籤（可複選；若勾選異常項目，系統將自動鎖定案件並轉派風控覆核）*</label>
+          <label>結構化照會與高危情資標籤（可複選；若勾選異常項目，系統將自動鎖定案件並轉派風控覆核）*</label>
           <div class="tag-grid" id="ncCallTagsGrid">
             <label class="tag-check"><input type="checkbox" value="VERIFIED_OK" onchange="evaluateDecisionPreview()" /> 本人接聽無誤（核對身分與用途正常）</label>
             <label class="tag-check"><input type="checkbox" value="WORK_VERIFIED" onchange="evaluateDecisionPreview()" /> 在職／營業狀況照會相符</label>
@@ -637,6 +640,12 @@
             <label class="tag-check danger-opt"><input type="checkbox" value="UNREACHABLE" onchange="evaluateDecisionPreview()" /> 多次照會聯絡不上／空號</label>
             <label class="tag-check danger-opt"><input type="checkbox" value="REFUSED_VERIFY" onchange="evaluateDecisionPreview()" /> 客戶態度異常或婉拒照會</label>
             <label class="tag-check danger-opt"><input type="checkbox" value="MULTI_SHOPPING" onchange="evaluateDecisionPreview()" /> 短期多家同業重複問件／急借</label>
+            <label class="tag-check danger-opt"><input type="checkbox" value="WANTED_BOUNTY" onchange="evaluateDecisionPreview()" /> ★重點協尋／紅包懸賞對象</label>
+            <label class="tag-check danger-opt"><input type="checkbox" value="RUNAWAY_FLIP" onchange="evaluateDecisionPreview()" /> ⚠惡意倒帳／黑龍頭轉／跑路</label>
+            <label class="tag-check danger-opt"><input type="checkbox" value="POLICE_LEGAL_RISK" onchange="evaluateDecisionPreview()" /> 🚨會報警／機關介入／錄音提告</label>
+            <label class="tag-check danger-opt"><input type="checkbox" value="FUGITIVE_FAKE_ID" onchange="evaluateDecisionPreview()" /> ⛔通緝／限制出境／冒用證件</label>
+            <label class="tag-check danger-opt"><input type="checkbox" value="RENAMED_ALIAS" onchange="evaluateDecisionPreview()" /> 🔄改名／曾用名紀錄</label>
+            <label class="tag-check danger-opt"><input type="checkbox" value="FAMILY_DISCLAIMED" onchange="evaluateDecisionPreview()" /> 🏠家人聲明不再處理／切結</label>
           </div>
           <div id="decisionPreviewStrip" class="preview-box" style="margin-top:8px;">
             <strong>系統自動決策分流預覽：</strong>請勾選上方照會結果標籤。
@@ -647,7 +656,7 @@
         <div class="form-group"><label>預估總服務費率（次要選填，%）</label><input type="number" step="0.5" id="ncFeePct" value="8" /></div>
 
         <div class="form-group full"><label>同業列表半隱藏摘要（其他業者未獲授權前可見）*</label><input id="ncPublicBrief" placeholder="例：詢問 30 萬週轉金，已完成電話照會" /></div>
-        <div class="form-group full"><label>完整聯絡資訊與照會細節（僅原登錄業者、獲准協作方與主揪可見）*</label><textarea id="ncSecretSummary" placeholder="填寫完整手機、公司電話、LINE 對話紀錄與照會細節..."></textarea></div>
+        <div class="form-group full"><label>完整聯絡資訊與照會細節（僅原登錄業者、獲准協作方與主揪可見）*</label><textarea id="ncSecretSummary" placeholder="填寫完整手機、車牌、曾用名、LINE 對話紀錄與照會細節..."></textarea></div>
       </div>
       <div class="modal-actions">
         <button type="button" class="secondary" onclick="closeModals()">取消</button>
@@ -680,7 +689,7 @@
         <h3 style="margin:0 0 10px; font-size:15px; color:var(--primary-dark);">更新照會標籤、風控覆核與結案分潤</h3>
         <div class="form-grid">
           <div class="form-group full">
-            <label>更新結構化照會標籤</label>
+            <label>更新結構化照會與高危情資標籤</label>
             <div class="tag-grid" id="upCallTagsGrid">
               <label class="tag-check"><input type="checkbox" value="VERIFIED_OK" /> 本人接聽無誤</label>
               <label class="tag-check"><input type="checkbox" value="WORK_VERIFIED" /> 在職／營業狀況相符</label>
@@ -690,6 +699,12 @@
               <label class="tag-check danger-opt"><input type="checkbox" value="UNREACHABLE" /> 聯絡不上／空號</label>
               <label class="tag-check danger-opt"><input type="checkbox" value="REFUSED_VERIFY" /> 客戶婉拒照會</label>
               <label class="tag-check danger-opt"><input type="checkbox" value="MULTI_SHOPPING" /> 多家同業重複問件</label>
+              <label class="tag-check danger-opt"><input type="checkbox" value="WANTED_BOUNTY" /> ★重點協尋／紅包懸賞</label>
+              <label class="tag-check danger-opt"><input type="checkbox" value="RUNAWAY_FLIP" /> ⚠惡意倒帳／黑龍頭轉</label>
+              <label class="tag-check danger-opt"><input type="checkbox" value="POLICE_LEGAL_RISK" /> 🚨會報警／機關／提告</label>
+              <label class="tag-check danger-opt"><input type="checkbox" value="FUGITIVE_FAKE_ID" /> ⛔通緝／限境／冒用證件</label>
+              <label class="tag-check danger-opt"><input type="checkbox" value="RENAMED_ALIAS" /> 🔄改名／曾用名紀錄</label>
+              <label class="tag-check danger-opt"><input type="checkbox" value="FAMILY_DISCLAIMED" /> 🏠家人聲明不再處理</label>
             </div>
           </div>
           <div class="form-group">
@@ -736,9 +751,9 @@
     </div>
   </div>
 
-  <!-- 彈窗 D：單筆提報民間黑名單（含事由快捷帶入） -->
+  <!-- 彈窗 D：單筆提報民間黑名單 -->
   <div class="modal-backdrop" id="blacklistModal">
-    <div class="modal" style="width:640px;">
+    <div class="modal" style="width:660px;">
       <h2>單筆提報民間黑名單（重複對象將不建立；送出後為「審核中」）</h2>
       <div class="form-grid">
         <div class="form-group"><label>對象半隱藏稱呼（如：林○豪）*</label><input id="blAlias" placeholder="例：林○豪" /></div>
@@ -747,24 +762,25 @@
           <select id="blReasonType">
             <option value="DEFAULT_RUNAWAY">惡意失聯／跑帳呆帳</option>
             <option value="FAKE_DOCS">偽造財力／假證件／人頭戶</option>
-            <option value="MULTI_BORROW_FRAUD">同時向多家業者重複借貸詐騙</option>
-            <option value="LEGAL_DISPUTE">惡意檢舉／訴訟糾紛</option>
+            <option value="MULTI_BORROW_FRAUD">多家同業重複借貸詐騙</option>
+            <option value="LEGAL_DISPUTE">惡意檢舉／報警／訴訟糾紛</option>
             <option value="OTHER_RISK">其他嚴重信用異常</option>
           </select>
         </div>
-        <div class="form-group"><label>遮罩身分證（如 A123***789 或 ***2143）*</label><input id="blIdMask" placeholder="輸入完整證號或末4碼" onblur="normalizeBlMasks()" /></div>
+        <div class="form-group"><label>遮罩身分證（如 A123***789 或 ***2143）*</label><input id="blIdMask" placeholder="輸入完整證號或末3~5碼" onblur="normalizeBlMasks()" /></div>
         <div class="form-group"><label>遮罩聯絡電話（如 0912-***-678）</label><input id="blPhoneMask" placeholder="輸入完整電話或遮罩格式" onblur="normalizeBlMasks()" /></div>
         <div class="form-group full">
-          <label>常用事由快捷帶入（點擊自動填入下方說明，可再修改金額與細節）</label>
+          <label>常用高危事由快捷帶入（點擊自動填入下方說明，可再補充曾用名、車牌與懸賞金額）</label>
           <div class="preset-btns">
-            <button type="button" class="secondary small" onclick="appendBlPreset('撥款後第一期即失聯未繳（呆帳跑帳）')">第一期失聯呆帳</button>
-            <button type="button" class="secondary small" onclick="appendBlPreset('同時向多家同業重複借貸，惡意超貸後失聯')">多家超貸詐騙</button>
-            <button type="button" class="secondary small" onclick="appendBlPreset('提供偽造薪轉明細／假在職資料')">偽造財力文件</button>
-            <button type="button" class="secondary small" onclick="appendBlPreset('疑似人頭戶／第三人代辦詐騙風險')">疑似人頭戶風險</button>
-            <button type="button" class="secondary small" onclick="appendBlPreset('惡意檢舉或威脅訴訟糾紛')">惡意訴訟糾紛</button>
+            <button type="button" class="secondary small" onclick="appendBlPreset('★重點協尋對象（有入線請通知，紅包奉上）')">★重點協尋紅包</button>
+            <button type="button" class="secondary small" onclick="appendBlPreset('⚠️惡意倒帳／黑龍轉道／封鎖失聯')">⚠️惡意黑龍頭轉</button>
+            <button type="button" class="secondary small" onclick="appendBlPreset('🚨會報警／機關已介入／錄音提告，勿出款')">🚨會報警／機關介入</button>
+            <button type="button" class="secondary small" onclick="appendBlPreset('⛔通緝中／限制出境／冒用證件')">⛔通緝／限境／冒用</button>
+            <button type="button" class="secondary small" onclick="appendBlPreset('🔄有改名／曾用名紀錄，請核對舊名')">🔄改名／曾用名</button>
+            <button type="button" class="secondary small" onclick="appendBlPreset('🏠家人已公開聲明／切結不再處理')">🏠家人聲明不管</button>
           </div>
         </div>
-        <div class="form-group full"><label>不良紀錄具體事由與金額說明 *</label><textarea id="blDetail" placeholder="請簡述發生時間、金額與異常行為（例如：2026/12 撥款 10 萬後第一期即失聯）..."></textarea></div>
+        <div class="form-group full"><label>不良紀錄具體事由、車牌與懸賞說明 *</label><textarea id="blDetail" placeholder="請簡述發生時間、曾用名、車牌、懸賞紅包與異常行為..."></textarea></div>
       </div>
       <div class="modal-actions">
         <button type="button" class="secondary" onclick="closeModals()">取消</button>
@@ -915,17 +931,25 @@
       THIRD_PARTY_ANSWER: "第三人代答疑慮",
       UNREACHABLE: "聯絡不上／空號",
       REFUSED_VERIFY: "婉拒照會",
-      MULTI_SHOPPING: "多家同業重複問件"
+      MULTI_SHOPPING: "多家同業重複問件",
+      WANTED_BOUNTY: "★重點協尋／紅包懸賞",
+      RUNAWAY_FLIP: "⚠惡意倒帳／黑龍頭轉",
+      POLICE_LEGAL_RISK: "🚨會報警／機關／提告",
+      FUGITIVE_FAKE_ID: "⛔通緝／限境／冒用證件",
+      RENAMED_ALIAS: "🔄改名／曾用名紀錄",
+      FAMILY_DISCLAIMED: "🏠家人聲明不再處理"
     };
     const DANGER_CALL_TAGS = [
       "COMPANY_NOT_FOUND", "UNAWARE_AMOUNT", "THIRD_PARTY_ANSWER",
-      "UNREACHABLE", "REFUSED_VERIFY", "MULTI_SHOPPING"
+      "UNREACHABLE", "REFUSED_VERIFY", "MULTI_SHOPPING",
+      "WANTED_BOUNTY", "RUNAWAY_FLIP", "POLICE_LEGAL_RISK",
+      "FUGITIVE_FAKE_ID", "RENAMED_ALIAS", "FAMILY_DISCLAIMED"
     ];
     const BL_REASON_MAP = {
       DEFAULT_RUNAWAY: "惡意失聯／跑帳呆帳",
       FAKE_DOCS: "偽造財力／假證件／人頭戶",
       MULTI_BORROW_FRAUD: "多家同業重複借貸詐騙",
-      LEGAL_DISPUTE: "惡意檢舉／訴訟糾紛",
+      LEGAL_DISPUTE: "惡意檢舉／報警／訴訟糾紛",
       OTHER_RISK: "其他嚴重信用異常"
     };
 
@@ -963,8 +987,9 @@
       const s = (raw || "").trim().toUpperCase();
       if (!s) return "";
       if (s.includes("*")) return s;
+      if (/^[A-Z][1289][0-9]{8}$/.test(s)) return `${s.slice(0, 4)}***${s.slice(-3)}`;
       if (s.length >= 7) return `${s.slice(0, 4)}***${s.slice(-3)}`;
-      if (/^[0-9]{4}$/.test(s)) return `***${s}`;
+      if (/^[0-9]{3,5}$/.test(s)) return `***${s}`;
       return s;
     }
 
@@ -978,41 +1003,109 @@
     }
 
     function maskNameValue(raw) {
-      const s = (raw || "").trim();
+      const s = (raw || "").trim().replace(/^\*+/, "");
       if (!s) return "";
-      if (s.includes("○") || s.includes("*") || s.includes("先生") || s.includes("小姐")) return s;
+      if (s.includes("○") || s.includes("*") || s.includes("先生") || s.includes("小姐") || s.startsWith("某")) return s;
       if (s.length === 2) return s[0] + "○";
       if (s.length >= 3) return s[0] + "○" + s.slice(2);
       return s;
     }
 
-    function buildDedupeKeys(alias, idMask, phoneMask) {
+    function extractPlates(text) {
+      const plates = new Set();
+      const matches = (text || "").toUpperCase().match(/\b[A-Z0-9]{2,4}-[A-Z0-9]{2,4}\b/g) || [];
+      matches.forEach(p => {
+        if (/[A-Z]/.test(p) && /[0-9X]/.test(p) && p.length >= 6 && p.length <= 9) {
+          plates.add(p);
+        }
+      });
+      return Array.from(plates);
+    }
+
+    function detectIntelTagsAndMeta(text) {
+      const t = text || "";
+      const tags = [];
+      let bountyNote = "";
+
+      const bountyAmt = t.match(/紅包\s*([0-9]+(?:\.[0-9]+)?\s*萬?元?)/);
+      if (bountyAmt) {
+        bountyNote = `紅包 ${bountyAmt[1]}`;
+        tags.push("WANTED_BOUNTY");
+      } else if (/^\s*\*|重點協尋|紅包|酬謝|抓到有賞|包上紅包|雙手奉上/.test(t)) {
+        bountyNote = "重點協尋／懸賞酬謝";
+        tags.push("WANTED_BOUNTY");
+      }
+
+      if (/黑龍|頭轉|頭轉哥|倒帳|呆帳|烙跑|跑路|封鎖|失聯|躲藏|出款必拼|搞失蹤/.test(t)) {
+        tags.push("RUNAWAY_FLIP");
+      }
+      if (/報警|機關|四刑大|刑大|錄音|提告|聯合提告|重利|喬帳|報公司輸贏|暴力討債/.test(t)) {
+        tags.push("POLICE_LEGAL_RISK");
+      }
+      if (/通緝|限制出境|跑路中國|冒用|拿.*證件|性侵犯|偽造|假證件|人頭/.test(t)) {
+        tags.push("FUGITIVE_FAKE_ID");
+      }
+      if (/原名|舊名|改名|改二次|綽號|從母姓/.test(t)) {
+        tags.push("RENAMED_ALIAS");
+      }
+      if (/家人|斷絕關係|不再處理|不處理|無力處理|與家裡無關|切結|已處理完畢/.test(t)) {
+        tags.push("FAMILY_DISCLAIMED");
+      }
+      if (tags.length === 0) {
+        tags.push("MULTI_SHOPPING");
+      }
+      return { tags: [...new Set(tags)], bountyNote };
+    }
+
+    function buildDedupeKeys(alias, idMask, phoneMask, extraAliases = [], plates = []) {
       const keys = [];
-      const mAlias = maskNameValue(alias);
+      const allNames = [alias, ...(Array.isArray(extraAliases) ? extraAliases : [])]
+        .map(n => maskNameValue(n))
+        .filter(Boolean);
+
       const mId = maskIdValue(idMask);
       const mPhone = maskPhoneValue(phoneMask);
 
-      if (mId) {
+      if (mId && !mId.includes("XX")) {
         keys.push(`ID:${mId}`);
-        const tail3 = mId.replace(/[^0-9A-Za-z]/g, "").slice(-3);
-        if (mAlias && tail3.length === 3) {
-          keys.push(`ALIAS_IDTAIL:${mAlias}_${tail3}`);
-        }
       }
+      const idTail = mId.replace(/[^0-9A-Za-z]/g, "").replace(/X/g, "").slice(-3);
+      allNames.forEach(nm => {
+        if (idTail.length >= 3) {
+          keys.push(`NAME_IDTAIL:${nm}_${idTail}`);
+        }
+      });
+
       if (mPhone) {
         keys.push(`PHONE:${mPhone}`);
       }
-      if (mAlias && !mId && !mPhone) {
-        keys.push(`ALIAS_ONLY:${mAlias}`);
+      (Array.isArray(plates) ? plates : []).forEach(pl => {
+        if (pl && !pl.includes("X")) keys.push(`PLATE:${pl.toUpperCase()}`);
+      });
+
+      if (allNames.length > 0 && !mId && !mPhone && (!plates || plates.length === 0)) {
+        allNames.forEach(nm => keys.push(`NAME_ONLY:${nm}`));
       }
-      return keys;
+      return [...new Set(keys)];
     }
 
     function isDuplicateInList(candidate, records) {
-      const candKeys = buildDedupeKeys(candidate.clientAlias, candidate.clientIdMask, candidate.clientPhoneMask);
+      const candKeys = buildDedupeKeys(
+        candidate.clientAlias,
+        candidate.clientIdMask,
+        candidate.clientPhoneMask,
+        candidate.aliases,
+        candidate.plates
+      );
       if (candKeys.length === 0) return null;
       for (const rec of records) {
-        const recKeys = buildDedupeKeys(rec.clientAlias, rec.clientIdMask, rec.clientPhoneMask);
+        const recKeys = buildDedupeKeys(
+          rec.clientAlias,
+          rec.clientIdMask,
+          rec.clientPhoneMask,
+          rec.aliases,
+          rec.plates
+        );
         if (candKeys.some(k => recKeys.includes(k))) {
           return rec;
         }
@@ -1252,34 +1345,47 @@
       }
     }
 
-    function findMatchesForCustomer(idMask, phoneMask, aliasKw) {
+    // === 多維度交叉比對（本名／曾用名／證號末3~5碼／手機／車牌） ===
+    function findMatchesForCustomer(idMask, phoneOrPlate, aliasKw) {
       const cleanId = maskIdValue(idMask);
-      const cleanPhone = maskPhoneValue(phoneMask);
-      const idTail = cleanId.replace(/[^0-9A-Za-z]/g, "").slice(-4);
+      const idDigits = (idMask || "").replace(/[^0-9A-Za-z]/g, "").toUpperCase();
+      const idTail = idDigits.slice(-3);
+      const rawPhoneOrPlate = (phoneOrPlate || "").trim().toUpperCase();
+      const cleanPhone = maskPhoneValue(rawPhoneOrPlate);
       const phoneTail = cleanPhone.replace(/[^0-9]/g, "").slice(-3);
-      const kw = maskNameValue(aliasKw);
+      const kwRaw = (aliasKw || "").trim();
+      const kwMasked = maskNameValue(kwRaw);
 
-      const matchedCases = allCases.filter(c => {
-        if (cleanId && c.clientIdMask && c.clientIdMask === cleanId) return true;
-        if (idTail.length >= 3 && (c.clientIdMask || "").endsWith(idTail) && kw && maskNameValue(c.clientAlias) === kw) return true;
-        if (cleanPhone && c.clientPhoneMask && c.clientPhoneMask === cleanPhone) return true;
-        if (phoneTail.length === 3 && (c.clientPhoneMask || "").endsWith(phoneTail) && kw && (c.clientAlias || "").includes(kw[0])) return true;
+      const matchRecord = (rec) => {
+        const recId = (rec.clientIdMask || "").toUpperCase();
+        const recIdTail = recId.replace(/[^0-9A-Za-z]/g, "").slice(-3);
+        const recPhone = (rec.clientPhoneMask || "").toUpperCase();
+        const recNames = [rec.clientAlias || "", ...(rec.aliases || [])].map(x => maskNameValue(x));
+        const recPlates = (rec.plates || []).map(p => p.toUpperCase());
+        const recText = `${rec.publicBrief || ""} ${rec.detail || ""} ${recPlates.join(" ")}`.toUpperCase();
+
+        // 1. 證號或末 3~5 碼比對
+        if (cleanId && recId && recId === cleanId) return true;
+        if (idDigits.length >= 3 && recId && recId.endsWith(idDigits)) return true;
+        if (idTail.length === 3 && recIdTail === idTail && kwMasked && recNames.includes(kwMasked)) return true;
+
+        // 2. 手機或車牌比對
+        if (cleanPhone && recPhone && recPhone === cleanPhone) return true;
+        if (phoneTail.length === 3 && recPhone && recPhone.endsWith(phoneTail) && kwMasked && recNames.some(n => n.includes(kwMasked[0]))) return true;
+        if (rawPhoneOrPlate.length >= 5 && (recPlates.includes(rawPhoneOrPlate) || recText.includes(rawPhoneOrPlate))) return true;
+
+        // 3. 本名 / 曾用名 / 綽號比對
+        if (kwRaw.length >= 2 && (recNames.includes(kwMasked) || (rec.aliases || []).some(a => a.includes(kwRaw)))) return true;
+
         return false;
-      });
+      };
 
-      const matchedBL = allBlacklist.filter(b => {
-        if (b.reviewStatus === "REJECTED") return false;
-        if (cleanId && b.clientIdMask && b.clientIdMask === cleanId) return true;
-        if (idTail.length >= 3 && (b.clientIdMask || "").endsWith(idTail) && kw && maskNameValue(b.clientAlias) === kw) return true;
-        if (cleanPhone && b.clientPhoneMask && b.clientPhoneMask === cleanPhone) return true;
-        if (phoneTail.length === 3 && (b.clientPhoneMask || "").endsWith(phoneTail) && kw && (b.clientAlias || "").includes(kw[0])) return true;
-        return false;
-      });
-
+      const matchedCases = allCases.filter(matchRecord);
+      const matchedBL = allBlacklist.filter(b => b.reviewStatus !== "REJECTED" && matchRecord(b));
       return { matchedCases, matchedBL };
     }
 
-    // === 批次貼上解析（支援照會紀錄與黑名單＋事由＋嚴格去重） ===
+    // === 批次貼上解析（支援 7 類高危情資＋黑名單事由＋嚴格去重） ===
     window.toggleBatchBlFields = function() {
       const isBL = document.getElementById("batchTargetType").value === "BLACKLIST";
       document.getElementById("batchBlReasonType").style.display = isBL ? "" : "none";
@@ -1303,6 +1409,78 @@
       toggleBatchBlFields();
     };
 
+    function parseSingleLineOrBlock(line, currentRegion) {
+      const cleanLine = line.replace(/^[-•\d.\s]+/, "").trim();
+      if (!cleanLine) return null;
+
+      // 擷取曾用名 / 原名 / 改名 / 綽號
+      const aliases = [];
+      const aliasMatches = cleanLine.matchAll(/(?:原名|舊名|改二次|改名|綽號)[:：\s]*([\u4e00-\u9fa5]{2,4})/g);
+      for (const m of aliasMatches) aliases.push(maskNameValue(m[1]));
+      const parenNameMatches = cleanLine.matchAll(/[（(]([\u4e00-\u9fa5]{2,4})[）)]/g);
+      for (const m of parenNameMatches) {
+        if (!/^(台南|臺南|台中|臺中|台北|臺北|新北|桃園|高雄|新竹|苗栗|彰化|嘉義|屏東|花蓮|八德|龜山)$/.test(m[1])) {
+          aliases.push(maskNameValue(m[1]));
+        }
+      }
+
+      // 擷取主要姓名（支援 *黃晉祥、曾冠霖（...）、台南仁德「熊熊」、未具名通緝/性侵犯）
+      let primaryName = "";
+      const starOrNormal = cleanLine.match(/^\*?([\u4e00-\u9fa5]{2,4})(?:[：:（(\s，,]|$)/);
+      const regionPrefix = cleanLine.match(/^(?:台北|臺北|新北|桃園|台中|臺中|台南|臺南|高雄|基隆|新竹|嘉義|苗栗|彰化|南投|雲林|屏東|宜蘭|花蓮|台東|臺東|澎湖|金門|連江)[^\s「（(]{0,4}\s*「?([\u4e00-\u9fa5]{2,4})」?/);
+      const unnamedMatch = cleanLine.match(/((?:台中|台南|高雄|新北|桃園|新竹)?某[^\s：（(，,]{2,6})/);
+
+      if (starOrNormal && !/^(明確標示|紅包奉上|附帶明確|家人公開|使用)/.test(starOrNormal[1])) {
+        primaryName = starOrNormal[1];
+      } else if (regionPrefix) {
+        primaryName = regionPrefix[1];
+      } else if (unnamedMatch) {
+        primaryName = unnamedMatch[1];
+      }
+      if (!primaryName) return null;
+
+      // 擷取證號（完整、含X遮罩、末3/4/5碼）
+      let idMask = "";
+      const fullOrXId = cleanLine.match(/[A-Za-z][1289][0-9X*]{8}/i);
+      const tailMatch = cleanLine.match(/(?:證號|末|後)\s*([345])\s*碼\s*([0-9]{3,5})/);
+      const shortIdTail = cleanLine.match(/證號\s*([0-9]{3,5})/);
+      if (fullOrXId) {
+        idMask = maskIdValue(fullOrXId[0]);
+      } else if (tailMatch) {
+        idMask = `***${tailMatch[2]}`;
+      } else if (shortIdTail) {
+        idMask = `***${shortIdTail[1]}`;
+      }
+
+      // 擷取電話與車牌
+      const phoneMatch = cleanLine.match(/(09[0-9]{8}|0[2-8][0-9]{7,8})/);
+      const phoneMask = phoneMatch ? maskPhoneValue(phoneMatch[1]) : "";
+      const plates = extractPlates(cleanLine);
+
+      // 至少要有證號/末碼、車牌、曾用名或明確情資關鍵字才納入
+      const hasIntelSignal = Boolean(
+        idMask || phoneMask || plates.length > 0 || aliases.length > 0 ||
+        /年次|戶籍|呆帳|倒帳|頭轉|黑龍|報警|機關|通緝|出境|紅包|懸賞|家人|切結|不處理|斷絕|跑路|騙|危險|重利/.test(cleanLine)
+      );
+      if (!hasIntelSignal) return null;
+
+      const { tags, bountyNote } = detectIntelTagsAndMeta(cleanLine);
+      const uniqueAliases = [...new Set(aliases)].filter(a => a !== maskNameValue(primaryName));
+
+      return {
+        clientAlias: maskNameValue(primaryName),
+        aliases: uniqueAliases,
+        clientIdMask: idMask,
+        clientPhoneMask: phoneMask,
+        plates,
+        intelTags: tags,
+        bountyNote,
+        targetAmount: parseAmountTokens(cleanLine) || 300000,
+        noteText: `${currentRegion ? `[${currentRegion}] ` : ""}${cleanLine}`,
+        rawDetail: `${currentRegion ? `[${currentRegion}] ` : ""}${cleanLine}`
+      };
+    }
+
     window.parseBatchGroupText = function() {
       const rawText = (document.getElementById("batchRawText").value || "").trim();
       const targetType = document.getElementById("batchTargetType").value;
@@ -1325,67 +1503,28 @@
           continue;
         }
 
-        // 格式 B：姓名在目前這行，下一行是「生日 + 完整身分證」
+        // 多行格式：姓名在目前這行，下一行是「生日 + 完整身分證」
         const nextLine = lines[i + 1] || "";
         const nextIdMatch = nextLine.match(/[A-Za-z][1289][0-9]{8}/);
         if (/^[\u4e00-\u9fa5]{2,4}$/.test(line) && nextIdMatch) {
-          const birthMatch = nextLine.match(/(\d{2,3}[./-]\d{1,2}[./-]\d{1,2})/);
-          const noteParts = [
-            currentRegion ? `地區:${currentRegion}` : "",
-            birthMatch ? `生日:${birthMatch[1]}` : ""
-          ].filter(Boolean);
-          const baseText = `${noteParts.join("｜")}${noteParts.length ? "｜" : ""}群組通報：${line} ${nextLine}`;
-          rawItems.push({
-            clientAlias: maskNameValue(line),
-            clientIdMask: maskIdValue(nextIdMatch[0]),
-            clientPhoneMask: "",
-            targetAmount: parseAmountTokens(nextLine) || 300000,
-            noteText: targetType === "BLACKLIST" && customBlReason ? `${customBlReason}（${baseText}）` : baseText,
-            rawDetail: `${currentRegion ? currentRegion + " " : ""}${line} ${nextLine}`
-          });
+          const combined = `${line}（${nextLine}）`;
+          const parsed = parseSingleLineOrBlock(combined, currentRegion);
+          if (parsed) {
+            if (targetType === "BLACKLIST" && customBlReason) {
+              parsed.noteText = `${customBlReason}｜${parsed.noteText}`;
+            }
+            rawItems.push(parsed);
+          }
           i++;
           continue;
         }
 
-        // 格式 A & C：同行含「(地區) + 姓名 + 年次/生日/證號末4碼/戶籍/職業/事由」
-        const inlineMatch = line.match(
-          /^(?:(台北|臺北|新北|桃園|台中|臺中|台南|臺南|高雄|基隆|新竹|嘉義|苗栗|彰化|南投|雲林|屏東|宜蘭|花蓮|台東|臺東|澎湖|金門|連江)[^\s]{0,4}\s+)?([\u4e00-\u9fa5]{2,4})\s+(.*)$/
-        );
-        const hasSignal = /(?:證號\s*[0-9]{4}|[A-Za-z][1289][0-9]{8}|\b\d{2,3}\b|戶籍|呆帳|配合|消防|跑帳|失聯|詐欺|假)/.test(line);
-
-        if (inlineMatch && hasSignal) {
-          const region = inlineMatch[1] || currentRegion;
-          const name = inlineMatch[2];
-          const rest = inlineMatch[3] || "";
-
-          const fullIdMatch = rest.match(/[A-Za-z][1289][0-9]{8}/);
-          const tail4Match = rest.match(/證號\s*([0-9]{4})/);
-          const idMask = fullIdMatch
-            ? maskIdValue(fullIdMatch[0])
-            : tail4Match
-              ? `***${tail4Match[1]}`
-              : "";
-
-          const phoneMatch = rest.match(/(09[0-9]{8}|0[2-8][0-9]{7,8})/);
-          const phoneMask = phoneMatch ? maskPhoneValue(phoneMatch[1]) : "";
-
-          const regMatch = rest.match(/戶籍([^\s]+)/);
-          const yearMatch = rest.match(/^(\d{2,3})(?:\s|$)/);
-          const tags = [
-            region ? `地區:${region}` : "",
-            yearMatch ? `${yearMatch[1]}年次` : "",
-            regMatch ? `戶籍:${regMatch[1]}` : ""
-          ].filter(Boolean);
-
-          const baseText = `${tags.join("｜")}${tags.length ? "｜" : ""}群組通報：${line}`;
-          rawItems.push({
-            clientAlias: maskNameValue(name),
-            clientIdMask: idMask,
-            clientPhoneMask: phoneMask,
-            targetAmount: parseAmountTokens(rest) || 300000,
-            noteText: targetType === "BLACKLIST" && customBlReason ? `${customBlReason}（${baseText}）` : baseText,
-            rawDetail: line
-          });
+        const parsed = parseSingleLineOrBlock(line, currentRegion);
+        if (parsed) {
+          if (targetType === "BLACKLIST" && customBlReason) {
+            parsed.noteText = `${customBlReason}｜${parsed.noteText}`;
+          }
+          rawItems.push(parsed);
         }
       }
 
@@ -1428,7 +1567,7 @@
 
       const tbody = document.getElementById("batchPreviewBody");
       if (batchParsedRows.length === 0) {
-        document.getElementById("batchSummaryBar").innerHTML = `<span style="color:var(--danger); font-weight:bold;">未解析出符合格式的名單行，請確認文字中是否包含姓名與年次／證號／地區。</span>`;
+        document.getElementById("batchSummaryBar").innerHTML = `<span style="color:var(--danger); font-weight:bold;">未解析出符合格式的情資行，請確認文字中包含姓名、證號／末碼、車牌或風險描述。</span>`;
         tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#666;">無可解析資料</td></tr>`;
         document.getElementById("btnConfirmBatch").disabled = true;
         return;
@@ -1441,17 +1580,22 @@
         <strong style="color:var(--warning);">同批內重複略過 ${dupSelfCount} 筆</strong>
       `;
 
-      tbody.innerHTML = batchParsedRows.map((r, i) => `
-        <tr class="${r.isDup ? "dup-row" : ""}">
-          <td data-label="匯入">
-            <input type="checkbox" ${r.checked ? "checked" : ""} ${r.isDup ? "disabled" : ""} onchange="batchParsedRows[${i}].checked = this.checked" />
-          </td>
-          <td data-label="半隱藏稱呼"><strong>${r.clientAlias}</strong></td>
-          <td data-label="遮罩證號">${r.clientIdMask || "-"}</td>
-          <td data-label="事由與摘要"><small>${r.noteText}</small></td>
-          <td data-label="去重狀態"><strong>${r.statusMsg}</strong></td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = batchParsedRows.map((r, i) => {
+        const aliasHtml = r.aliases.length > 0 ? `<br><small style="color:var(--info);">曾用名：${r.aliases.join("、")}</small>` : "";
+        const plateHtml = r.plates.length > 0 ? `<br><small style="color:var(--warning);">車牌：${r.plates.join("、")}</small>` : "";
+        const tagHtml = r.intelTags.map(t => `<span class="risk-tag risk-${t}">${CALL_TAG_MAP[t] || t}</span>`).join("");
+        return `
+          <tr class="${r.isDup ? "dup-row" : ""}">
+            <td data-label="匯入">
+              <input type="checkbox" ${r.checked ? "checked" : ""} ${r.isDup ? "disabled" : ""} onchange="batchParsedRows[${i}].checked = this.checked" />
+            </td>
+            <td data-label="本名／曾用名"><strong>${r.clientAlias}</strong>${aliasHtml}</td>
+            <td data-label="證號／車牌">${r.clientIdMask || "-"}${plateHtml}</td>
+            <td data-label="情資標籤與摘要">${tagHtml}<div style="margin-top:4px;"><small>${r.noteText}</small></div></td>
+            <td data-label="去重狀態"><strong>${r.statusMsg}</strong></td>
+          </tr>
+        `;
+      }).join("");
 
       document.getElementById("btnConfirmBatch").disabled = newCount === 0;
     };
@@ -1470,7 +1614,7 @@
 
       try {
         btn.disabled = true;
-        btn.textContent = `正在寫入 ${toCreate.length} 筆不重複資料...`;
+        btn.textContent = `正在寫入 ${toCreate.length} 筆不重複情資...`;
         const batch = writeBatch(db);
         const now = new Date();
         let createdCount = 0;
@@ -1486,8 +1630,12 @@
             const blRef = doc(collection(db, "blacklist_entries"));
             batch.set(blRef, {
               clientAlias: item.clientAlias,
+              aliases: item.aliases || [],
               clientIdMask: item.clientIdMask,
               clientPhoneMask: item.clientPhoneMask,
+              plates: item.plates || [],
+              intelTags: item.intelTags || [],
+              bountyNote: item.bountyNote || "",
               reasonType: blReasonType || "OTHER_RISK",
               detail: item.noteText,
               reviewStatus: "PENDING",
@@ -1502,13 +1650,16 @@
             batch.set(caseRef, {
               caseNo,
               clientAlias: item.clientAlias,
+              aliases: item.aliases || [],
               clientIdMask: item.clientIdMask,
               clientPhoneMask: item.clientPhoneMask,
-              loanCategory: "PERSONAL_CREDIT",
+              plates: item.plates || [],
+              bountyNote: item.bountyNote || "",
+              loanCategory: item.plates.length > 0 ? "AUTO_LOAN" : "PERSONAL_CREDIT",
               targetAmount: item.targetAmount,
               monthlyIncome: 0,
               unsecuredDebt: 0,
-              callTags: ["MULTI_SHOPPING"],
+              callTags: item.intelTags || ["MULTI_SHOPPING"],
               allowCoop: "YES",
               splitRatio: Number(platformSettings.defaultSplitRatio || 50) / 100,
               estFeeRatePct: Number(platformSettings.defaultFeeRatePct || 8),
@@ -1529,7 +1680,7 @@
 
             const secRef = doc(db, "case_secrets", caseRef.id);
             batch.set(secRef, {
-              conditionSummary: `【LINE 互助群批次匯入】\n${item.rawDetail}`,
+              conditionSummary: `【LINE 互助群高危情資批次匯入】\n${item.rawDetail}`,
               updatedAt: serverTimestamp()
             });
 
@@ -1539,10 +1690,10 @@
               actionType: "BATCH_IMPORT",
               oldStatus: null,
               newStatus: "RISK_HOLD",
-              callTags: ["MULTI_SHOPPING"],
+              callTags: item.intelTags || ["MULTI_SHOPPING"],
               operatorUid: currentMember.uid,
               operatorName: `${currentMember.displayName} (${currentMember.email})`,
-              note: `群組批次匯入：${item.clientAlias}（${item.clientIdMask || "無證號"}）`,
+              note: `群組情資批次匯入：${item.clientAlias}（${item.clientIdMask || "無證號"}）`,
               createdAt: serverTimestamp()
             });
           }
@@ -1564,7 +1715,7 @@
 
     window.setQuickFilter = function(mode) {
       quickFilter = mode;
-      ["ALL", "MY", "RISK_HOLD", "COOP_OPEN"].forEach(k => {
+      ["ALL", "MY", "RISK_HOLD", "BOUNTY"].forEach(k => {
         const el = document.getElementById("chip" + k);
         if (el) el.classList.toggle("active", k === mode);
       });
@@ -1583,9 +1734,9 @@
           if (c.ownerUid !== currentMember.uid && c.partnerUid !== currentMember.uid) return false;
         }
         if (quickFilter === "RISK_HOLD" && c.status !== "RISK_HOLD") return false;
-        if (quickFilter === "COOP_OPEN" && c.allowCoop === "RECORD_ONLY") return false;
+        if (quickFilter === "BOUNTY" && !(c.callTags || []).includes("WANTED_BOUNTY") && !c.bountyNote) return false;
         if (kw) {
-          const hay = `${c.caseNo||""} ${c.clientAlias||""} ${c.clientIdMask||""} ${c.clientPhoneMask||""} ${c.publicBrief||""} ${c.ownerName||""} ${c.ownerAgency||""}`.toLowerCase();
+          const hay = `${c.caseNo||""} ${c.clientAlias||""} ${(c.aliases||[]).join(" ")} ${c.clientIdMask||""} ${c.clientPhoneMask||""} ${(c.plates||[]).join(" ")} ${c.publicBrief||""} ${c.ownerName||""} ${c.ownerAgency||""}`.toLowerCase();
           if (!hay.includes(kw)) return false;
         }
         return true;
@@ -1594,7 +1745,7 @@
       const tbody = document.getElementById("caseTableBody");
       tbody.innerHTML = "";
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#666;">尚無符合條件的照會紀錄，可點上方「+ 批次匯入群組名單」或「+ 單筆登錄照會」建立。</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#666;">尚無符合條件的照會紀錄，可點上方「+ 批次匯入群組情資」或「+ 單筆登錄照會」建立。</td></tr>`;
         return;
       }
 
@@ -1631,12 +1782,16 @@
           ? `<span style="color:var(--success); font-weight:bold;">已開啟協作：${c.partnerName}</span>`
           : (isParty ? `<span style="color:var(--primary);">完整資料已解鎖</span>` : `<span style="color:var(--warning);">🔒 半隱藏（需通知原案主開啟）</span>`);
 
+        const aliasExtra = (c.aliases && c.aliases.length > 0) ? `<br><small style="color:var(--info);">曾用名：${c.aliases.join("、")}</small>` : "";
+        const plateExtra = (c.plates && c.plates.length > 0) ? `<br><small style="color:var(--warning); font-weight:bold;">車牌：${c.plates.join("、")}</small>` : "";
+        const bountyExtra = c.bountyNote ? `<div style="color:#92400e; background:#fef3c7; padding:2px 6px; border-radius:4px; font-size:11.5px; font-weight:bold; margin-top:3px;">💰 ${c.bountyNote}</div>` : "";
+
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td data-label="決策狀態"><span class="badge badge-${c.status}">${STATUS_MAP[c.status] || c.status}</span><br><small style="color:var(--muted);">${fmtTime(c.createdAt)}</small></td>
           <td data-label="案號 / 類別"><strong>${c.caseNo}</strong><br><small>${CAT_MAP[c.loanCategory] || c.loanCategory}</small></td>
-          <td data-label="客戶半隱藏"><strong>${maskNameValue(c.clientAlias)}</strong><br><small>證號：${c.clientIdMask || "-"}｜電話：${c.clientPhoneMask || "-"}</small><br><small>詢貸：$${Number(c.targetAmount||0).toLocaleString()}</small></td>
-          <td data-label="照會標籤">${tagsHtml}<div style="margin-top:4px; font-size:12.5px;">${c.publicBrief || "-"}</div></td>
+          <td data-label="客戶半隱藏"><strong>${maskNameValue(c.clientAlias)}</strong>${aliasExtra}<br><small>證號：${c.clientIdMask || "-"}｜電話：${c.clientPhoneMask || "-"}</small>${plateExtra}<br><small>詢貸：$${Number(c.targetAmount||0).toLocaleString()}</small></td>
+          <td data-label="照會標籤">${tagsHtml}${bountyExtra}<div style="margin-top:4px; font-size:12.5px;">${c.publicBrief || "-"}</div></td>
           <td data-label="聯防警訊">${alertHtml}</td>
           <td data-label="登錄業者">${c.ownerAgency}（${c.ownerName}）<br><small>${coopBadge}</small></td>
           <td data-label="操作"><button type="button" onclick="openCaseDetail('${c.id}')">${isParty ? "照會 / 管理" : "申請開啟 / 檢視"}</button></td>
@@ -1657,10 +1812,10 @@
       if (tab === "report") renderSlaReport();
     };
 
-    // === 一鍵徵信／黑名單快篩 ===
+    // === 一鍵徵信／黑名單／車牌快篩 ===
     window.openQuickCheckModal = function() {
       ["qcName", "qcId", "qcPhone"].forEach(id => document.getElementById(id).value = "");
-      document.getElementById("qcResultArea").innerHTML = `<div class="preview-box" style="color:var(--muted);">請輸入任一條件（姓氏、身分證／末4碼或手機），系統將即時比對平台內「其他業主登錄的詢貸紀錄」與「民間黑名單庫」。</div>`;
+      document.getElementById("qcResultArea").innerHTML = `<div class="preview-box" style="color:var(--muted);">請輸入任一條件（本名／曾用名、證號／末3~5碼、手機或車牌），系統將即時比對平台內「其他業主登錄的詢貸紀錄」與「民間黑名單庫」。</div>`;
       document.getElementById("quickCheckModal").style.display = "flex";
     };
 
@@ -1677,7 +1832,9 @@
         html += `<div class="alert-banner"><strong>🚨 民間黑名單比對命中（共 ${matchedBL.length} 筆）：</strong><ul style="margin:6px 0 0; padding-left:18px;">`;
         matchedBL.forEach(b => {
           const stLabel = b.reviewStatus === "VERIFIED" ? "【正式確認】" : "【審核中】";
-          html += `<li>${stLabel} ${b.clientAlias}（${b.clientIdMask} / ${b.clientPhoneMask}）— ${BL_REASON_MAP[b.reasonType] || b.reasonType}：${b.detail}（提報：${b.reporterAgency}）</li>`;
+          const aliasTxt = (b.aliases && b.aliases.length > 0) ? `（曾用名：${b.aliases.join("、")}）` : "";
+          const plateTxt = (b.plates && b.plates.length > 0) ? `｜車牌：${b.plates.join("、")}` : "";
+          html += `<li>${stLabel} <strong>${b.clientAlias}</strong>${aliasTxt}（${b.clientIdMask || "-"} / ${b.clientPhoneMask || "-"}${plateTxt}）— ${BL_REASON_MAP[b.reasonType] || b.reasonType}：${b.detail}（提報：${b.reporterAgency}）</li>`;
         });
         html += `</ul></div>`;
       } else {
@@ -1685,10 +1842,12 @@
       }
 
       if (matchedCases.length > 0) {
-        html += `<div class="warn-banner"><strong>🔍 同業詢貸／照會足跡（共 ${matchedCases.length} 筆紀錄）：</strong><ul style="margin:6px 0 0; padding-left:18px;">`;
+        html += `<div class="warn-banner"><strong>🔍 同業詢貸／高危情資足跡（共 ${matchedCases.length} 筆紀錄）：</strong><ul style="margin:6px 0 0; padding-left:18px;">`;
         matchedCases.forEach(c => {
           const tags = (c.callTags || []).map(t => CALL_TAG_MAP[t] || t).join("、") || "無異常標記";
-          html += `<li>${fmtDateOnly(c.createdAt)}｜<strong>${c.ownerAgency}（${c.ownerName}）</strong>｜${c.clientAlias}（${c.clientIdMask || "-"}）｜照會：<strong>${tags}</strong> <button type="button" class="small" style="margin-left:6px;" onclick="closeModals(); openCaseDetail('${c.id}')">檢視 / 申請協作</button></li>`;
+          const aliasTxt = (c.aliases && c.aliases.length > 0) ? `（曾用名：${c.aliases.join("、")}）` : "";
+          const plateTxt = (c.plates && c.plates.length > 0) ? `｜車牌：${c.plates.join("、")}` : "";
+          html += `<li>${fmtDateOnly(c.createdAt)}｜<strong>${c.ownerAgency}（${c.ownerName}）</strong>｜${c.clientAlias}${aliasTxt}（${c.clientIdMask || "-"}${plateTxt}）｜標記：<strong>${tags}</strong> <button type="button" class="small" style="margin-left:6px;" onclick="closeModals(); openCaseDetail('${c.id}')">檢視 / 申請協作</button></li>`;
         });
         html += `</ul></div>`;
       } else {
@@ -1698,7 +1857,7 @@
       document.getElementById("qcResultArea").innerHTML = html;
     };
 
-    // === 單筆登錄照會紀錄與自動決策分流（重複資料不建立） ===
+    // === 單筆登錄照會紀錄與自動決策分流 ===
     function parseAmountTokens(text) {
       const wanMatch = text.match(/(?:需求|額度|金額|貸款|申貸|週轉|整合)?[:：\s]*([0-9]+(?:\.[0-9]+)?)\s*萬/);
       if (wanMatch) return Math.round(parseFloat(wanMatch[1]) * 10000);
@@ -1752,7 +1911,7 @@
       if (hasDangerTag || matchedBL.length > 0) {
         strip.style.background = "#fff5f5";
         strip.style.borderColor = "#feb2b2";
-        strip.innerHTML = `<strong style="color:var(--danger);">【自動決策分流：異常標記鎖定（RISK_HOLD）】</strong> 偵測到照會異常標籤或黑名單命中，登錄後系統將自動鎖定案件並轉派風控／主管覆核，禁止直接核准放款。`;
+        strip.innerHTML = `<strong style="color:var(--danger);">【自動決策分流：異常標記鎖定（RISK_HOLD）】</strong> 偵測到照會異常／高危情資標籤或黑名單命中，登錄後系統將自動鎖定案件並轉派風控／主管覆核，禁止直接核准放款。`;
       } else if (tags.includes("VERIFIED_OK")) {
         strip.style.background = "#f0fdf4";
         strip.style.borderColor = "#86efac";
@@ -1804,6 +1963,11 @@
       else if (/整合|協商|卡循/.test(raw)) document.getElementById("ncCategory").value = "DEBT_CONSOLIDATION";
       else if (/公司|企業|自營|票貼|週轉/.test(raw)) document.getElementById("ncCategory").value = "BUSINESS_LOAN";
 
+      const { tags } = detectIntelTagsAndMeta(raw);
+      document.querySelectorAll("#ncCallTagsGrid input[type='checkbox']").forEach(cb => {
+        cb.checked = tags.includes(cb.value);
+      });
+
       const catLabel = CAT_MAP[document.getElementById("ncCategory").value] || "借貸";
       const amtWan = Math.round(Number(document.getElementById("ncAmount").value || 0) / 10000);
       document.getElementById("ncPublicBrief").value = `詢問 ${catLabel} 約 ${amtWan} 萬，已登錄照會聯防紀錄`;
@@ -1835,13 +1999,15 @@
       const publicBrief = document.getElementById("ncPublicBrief").value.trim();
       const secretSummary = document.getElementById("ncSecretSummary").value.trim();
       const callTags = getSelectedCallTags("ncCallTagsGrid");
+      const plates = extractPlates(`${publicBrief} ${secretSummary}`);
+      const { bountyNote } = detectIntelTagsAndMeta(`${publicBrief} ${secretSummary}`);
 
-      if (!clientAlias || (!clientIdMask && !clientPhoneMask) || targetAmount <= 0 || !publicBrief) {
-        alert("請填寫客戶半隱藏稱呼、遮罩證號或電話（供跨業比對）、詢問金額與半隱藏摘要");
+      if (!clientAlias || (!clientIdMask && !clientPhoneMask && plates.length === 0) || targetAmount <= 0 || !publicBrief) {
+        alert("請填寫客戶半隱藏稱呼、遮罩證號／電話（或車牌）、詢問金額與半隱藏摘要");
         return;
       }
 
-      const dupRec = isDuplicateInList({ clientAlias, clientIdMask, clientPhoneMask }, allCases);
+      const dupRec = isDuplicateInList({ clientAlias, clientIdMask, clientPhoneMask, plates }, allCases);
       if (dupRec) {
         alert(`偵測到重複資料！系統內已存在「${dupRec.clientAlias}（${dupRec.clientIdMask || dupRec.clientPhoneMask || "-"}）」之紀錄（案號 ${dupRec.caseNo}），依規則重複資料不予建立。`);
         return;
@@ -1867,8 +2033,11 @@
         const caseRef = await addDoc(collection(db, "cases"), {
           caseNo,
           clientAlias,
+          aliases: [],
           clientIdMask,
           clientPhoneMask,
+          plates,
+          bountyNote,
           loanCategory: document.getElementById("ncCategory").value,
           targetAmount,
           monthlyIncome: Number(document.getElementById("ncIncome").value || 0),
@@ -1943,13 +2112,17 @@
       }
       document.getElementById("dtCrossAlert").innerHTML = crossHtml;
 
+      const aliasStr = (c.aliases && c.aliases.length > 0) ? `　<strong>曾用名：</strong>${c.aliases.join("、")}` : "";
+      const plateStr = (c.plates && c.plates.length > 0) ? `　<strong>車牌：</strong>${c.plates.join("、")}` : "";
+      const bountyStr = c.bountyNote ? `　<strong style="color:#92400e;">💰 ${c.bountyNote}</strong>` : "";
+
       document.getElementById("dtPublicBox").innerHTML = `
-        <div><strong>客戶半隱藏資訊：</strong>${maskNameValue(c.clientAlias)}　<strong>遮罩證號：</strong>${c.clientIdMask || "-"}　<strong>遮罩電話：</strong>${c.clientPhoneMask || "-"}</div>
+        <div><strong>客戶半隱藏資訊：</strong>${maskNameValue(c.clientAlias)}${aliasStr}　<strong>遮罩證號：</strong>${c.clientIdMask || "-"}　<strong>遮罩電話：</strong>${c.clientPhoneMask || "-"}${plateStr}</div>
         <div><strong>借貸類別：</strong>${CAT_MAP[c.loanCategory]}　<strong>詢問金額：</strong>$${Number(c.targetAmount||0).toLocaleString()} 元　<strong>月收 / 負債：</strong>$${Number(c.monthlyIncome||0).toLocaleString()} / $${Number(c.unsecuredDebt||0).toLocaleString()} 元</div>
-        <div><strong>結構化照會標籤：</strong>${tagsHtml}</div>
+        <div><strong>高危情資與照會標籤：</strong>${tagsHtml}${bountyStr}</div>
         <div><strong>原登錄業者：</strong>${c.ownerAgency}（${c.ownerName}）　<strong>獲准協作同業：</strong>${c.partnerName ? `${c.partnerAgency}（${c.partnerName}）` : "尚未開啟跨業協作"}</div>
         <div><strong>協作分潤約定（次要）：</strong>原案主 ${splitPct}% / 協作方 ${100 - splitPct}%（預估費率 ${c.estFeeRatePct}%）</div>
-        <div><strong>半隱藏摘要：</strong>${c.publicBrief}</div>
+        <div><strong>情資摘要：</strong>${c.publicBrief}</div>
       `;
 
       const isParty = currentMember && (
@@ -2279,14 +2452,16 @@
       const clientPhoneMask = document.getElementById("blPhoneMask").value.trim();
       const reasonType = document.getElementById("blReasonType").value;
       const detail = document.getElementById("blDetail").value.trim();
+      const plates = extractPlates(detail);
+      const { tags, bountyNote } = detectIntelTagsAndMeta(detail);
 
-      if (!clientAlias || (!clientIdMask && !clientPhoneMask) || !detail) {
-        alert("請填寫對象半隱藏稱呼、遮罩證號或電話，以及具體不良紀錄事由");
+      if (!clientAlias || (!clientIdMask && !clientPhoneMask && plates.length === 0) || !detail) {
+        alert("請填寫對象半隱藏稱呼、遮罩證號／電話（或於事由填入車牌），以及具體不良紀錄事由");
         return;
       }
 
       const activePool = allBlacklist.filter(b => b.reviewStatus !== "REJECTED");
-      const dupBL = isDuplicateInList({ clientAlias, clientIdMask, clientPhoneMask }, activePool);
+      const dupBL = isDuplicateInList({ clientAlias, clientIdMask, clientPhoneMask, plates }, activePool);
       if (dupBL) {
         alert(`偵測到黑名單重複！對象「${dupBL.clientAlias}（${dupBL.clientIdMask || dupBL.clientPhoneMask || "-"}）」已在黑名單庫中（狀態：${dupBL.reviewStatus === "VERIFIED" ? "已審核確認" : "審核中"}），不重複建立。`);
         return;
@@ -2297,8 +2472,12 @@
         btn.textContent = "送出中...";
         await addDoc(collection(db, "blacklist_entries"), {
           clientAlias,
+          aliases: [],
           clientIdMask,
           clientPhoneMask,
+          plates,
+          intelTags: tags,
+          bountyNote,
           reasonType,
           detail,
           reviewStatus: "PENDING",
@@ -2335,7 +2514,7 @@
         if (b.reviewStatus !== "PENDING") return;
         if (st !== "ALL" && b.reviewStatus !== st) return;
         if (kw) {
-          const hay = `${b.clientAlias||""} ${b.clientIdMask||""} ${b.clientPhoneMask||""} ${b.detail||""} ${b.reporterAgency||""}`.toLowerCase();
+          const hay = `${b.clientAlias||""} ${(b.aliases||[]).join(" ")} ${b.clientIdMask||""} ${b.clientPhoneMask||""} ${(b.plates||[]).join(" ")} ${b.detail||""} ${b.reporterAgency||""}`.toLowerCase();
           if (!hay.includes(kw)) return;
         }
         if (checked) selectedBlacklistIds.add(b.id);
@@ -2356,7 +2535,7 @@
       const filtered = allBlacklist.filter(b => {
         if (st !== "ALL" && b.reviewStatus !== st) return false;
         if (kw) {
-          const hay = `${b.clientAlias||""} ${b.clientIdMask||""} ${b.clientPhoneMask||""} ${b.detail||""} ${b.reporterAgency||""}`.toLowerCase();
+          const hay = `${b.clientAlias||""} ${(b.aliases||[]).join(" ")} ${b.clientIdMask||""} ${b.clientPhoneMask||""} ${(b.plates||[]).join(" ")} ${b.detail||""} ${b.reporterAgency||""}`.toLowerCase();
           if (!hay.includes(kw)) return false;
         }
         return true;
@@ -2380,13 +2559,18 @@
           ? `<td data-label="勾選">${isPending ? `<input type="checkbox" ${selectedBlacklistIds.has(b.id) ? "checked" : ""} onchange="toggleBlSelect('${b.id}', this.checked)" />` : "-"}</td>`
           : "";
 
+        const blAliasExtra = (b.aliases && b.aliases.length > 0) ? `<br><small style="color:var(--info);">曾用名：${b.aliases.join("、")}</small>` : "";
+        const blPlateExtra = (b.plates && b.plates.length > 0) ? `<br><small style="color:var(--warning); font-weight:bold;">車牌：${b.plates.join("、")}</small>` : "";
+        const blTagsHtml = (b.intelTags && b.intelTags.length > 0) ? `<div style="margin-top:4px;">${b.intelTags.map(t => `<span class="risk-tag risk-${t}">${CALL_TAG_MAP[t] || t}</span>`).join("")}</div>` : "";
+        const blBountyHtml = b.bountyNote ? `<div style="color:#92400e; background:#fef3c7; padding:2px 6px; border-radius:4px; font-size:11.5px; font-weight:bold; margin-bottom:4px;">💰 ${b.bountyNote}</div>` : "";
+
         tbody.innerHTML += `
           <tr>
             ${checkTd}
             <td data-label="審核狀態"><span class="sub-badge sub-${b.reviewStatus}">${stMap[b.reviewStatus] || b.reviewStatus}</span></td>
-            <td data-label="對象資訊"><strong>${b.clientAlias}</strong><br><small>證號：${b.clientIdMask || "-"}｜電話：${b.clientPhoneMask || "-"}</small></td>
-            <td data-label="不良類型"><strong style="color:var(--danger);">${BL_REASON_MAP[b.reasonType] || b.reasonType}</strong></td>
-            <td data-label="具體事由">${b.detail || "未填寫事由"}</td>
+            <td data-label="對象資訊"><strong>${b.clientAlias}</strong>${blAliasExtra}<br><small>證號：${b.clientIdMask || "-"}｜電話：${b.clientPhoneMask || "-"}</small>${blPlateExtra}</td>
+            <td data-label="不良類型"><strong style="color:var(--danger);">${BL_REASON_MAP[b.reasonType] || b.reasonType}</strong>${blTagsHtml}</td>
+            <td data-label="具體事由">${blBountyHtml}${b.detail || "未填寫事由"}</td>
             <td data-label="提報業者">${b.reporterAgency}（${b.reporterName}）<br><small>${fmtTime(b.createdAt)}</small></td>
             <td data-label="操作">${opHtml}</td>
           </tr>
@@ -2732,12 +2916,13 @@
     };
 
     window.exportCasesCSV = function() {
-      const headers = ["案件編號", "客戶半隱藏稱呼", "遮罩證號", "遮罩電話", "借貸類別", "詢問金額", "結構化照會標籤", "決策狀態", "登錄業者", "獲准協作同業", "實際撥款", "結算佣金", "半隱藏摘要"];
+      const headers = ["案件編號", "客戶半隱藏稱呼", "曾用名", "遮罩證號", "遮罩電話", "車牌", "借貸類別", "詢問金額", "結構化情資標籤", "決策狀態", "登錄業者", "獲准協作同業", "實際撥款", "結算佣金", "情資摘要"];
       const rows = [headers.join(",")];
       allCases.forEach(c => {
         const tagStr = (c.callTags || []).map(t => CALL_TAG_MAP[t] || t).join(" / ");
         const vals = [
-          c.caseNo, maskNameValue(c.clientAlias), c.clientIdMask || "", c.clientPhoneMask || "",
+          c.caseNo, maskNameValue(c.clientAlias), `"${(c.aliases||[]).join(" / ")}"`,
+          c.clientIdMask || "", c.clientPhoneMask || "", `"${(c.plates||[]).join(" / ")}"`,
           CAT_MAP[c.loanCategory] || c.loanCategory, c.targetAmount || 0,
           `"${tagStr}"`, STATUS_MAP[c.status] || c.status,
           `${c.ownerAgency}(${c.ownerName})`,
