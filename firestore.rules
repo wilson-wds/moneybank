@@ -60,14 +60,13 @@ service cloud.firestore {
       allow write: if isHost();
     }
 
-    // 3. 互助案件主表：啟用且未過期會員可讀；發案綁定自己；搶單協作僅能從 OPEN -> IN_PROGRESS 並寫入自己為 partnerUid
+    // 3. 照會與協作案件主表：啟用且未過期會員可讀；建檔綁定自己；原案主可核准合作寫入 partnerUid 或更新進度
     match /cases/{caseId} {
       allow read: if isActiveMember();
 
       allow create: if isActiveMember()
         && userDoc().role in ['HOST', 'AGENT']
         && request.resource.data.ownerUid == request.auth.uid
-        && request.resource.data.status == 'OPEN'
         && request.resource.data.partnerUid == null;
 
       allow update: if isActiveMember() && (
@@ -76,26 +75,42 @@ service cloud.firestore {
           isCaseParty(resource.data)
           && request.resource.data.ownerUid == resource.data.ownerUid
         )
-        || (
-          resource.data.status == 'OPEN'
-          && resource.data.partnerUid == null
-          && request.resource.data.status == 'IN_PROGRESS'
-          && request.resource.data.partnerUid == request.auth.uid
-          && request.resource.data.ownerUid == resource.data.ownerUid
-        )
       );
 
       allow delete: if isHost();
     }
 
-    // 4. 敏感個資與詳細聯絡資訊：僅原案主、已接單協作方與主揪可讀寫
+    // 4. 敏感個資與完整照會聯絡明細：僅原案主、已獲准合作業主與主揪可讀寫
     match /case_secrets/{caseId} {
       allow read, write: if isActiveMember()
         && isCaseParty(get(/databases/$(database)/documents/cases/$(caseId)).data);
       allow delete: if isHost();
     }
 
-    // 5. 協作與分潤歷程紀錄：啟用且未過期會員可讀，可新增不可事後竄改
+    // 5. 跨業合作申請：啟用會員可查詢與送出申請；僅申請人、原案主與主揪可修改狀態
+    match /coop_requests/{reqId} {
+      allow read: if isActiveMember();
+      allow create: if isActiveMember()
+        && request.resource.data.requesterUid == request.auth.uid
+        && request.resource.data.status == 'PENDING';
+      allow update: if isActiveMember() && (
+        isHost()
+        || request.auth.uid == resource.data.ownerUid
+        || request.auth.uid == resource.data.requesterUid
+      );
+      allow delete: if isHost();
+    }
+
+    // 6. 民間黑名單：啟用會員可查詢；任何啟用會員可新增（預設 PENDING 審核中）；僅主揪可審核確認或駁回
+    match /blacklist_entries/{entryId} {
+      allow read: if isActiveMember();
+      allow create: if isActiveMember()
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.reviewStatus == 'PENDING';
+      allow update, delete: if isHost();
+    }
+
+    // 7. 照會、協作與敏感檢視不可竄改日誌
     match /case_logs/{logId} {
       allow read: if isActiveMember();
       allow create: if isActiveMember() && userDoc().role in ['HOST', 'AGENT'];
