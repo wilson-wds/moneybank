@@ -238,8 +238,11 @@
     <div class="auth-card">
       <h2 style="margin:0 0 6px; color:var(--primary-dark);">同業照會徵信與風控協作平台</h2>
       <div style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">行銷測試版｜全庫預設半隱藏保護，需由管理者開通完整資料查看權限</div>
-      <div style="background:#fff8e1; border:1px solid #f0d58c; color:#5d4000; padding:8px 12px; border-radius:8px; font-size:12.5px; margin-bottom:14px;">
-        <strong>【系統試用／購買洽詢】</strong> 註冊後預設為半隱藏展示模式；如需開通完整查詢權限或洽談月租方案，請聯繫管理者：<strong id="uiSalesContactLogin">威爾設計（LINE：請於後台設定聯絡方式）</strong>
+      <div style="background:#fff8e1; border:1px solid #f0d58c; color:#5d4000; padding:9px 12px; border-radius:8px; font-size:12.5px; margin-bottom:14px; line-height:1.6;">
+        <strong>【系統試用／購買洽詢】</strong> 註冊後預設為半隱藏展示模式；如需開通完整查詢權限或洽談月租方案，請加 LINE 官方帳號：<strong id="uiSalesContactLogin">@662zlmfi</strong>
+        <div style="margin-top:6px;">
+          <a id="uiSalesLineBtnLogin" href="https://line.me/R/ti/p/@662zlmfi" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#06c755; color:#fff; text-decoration:none; padding:5px 12px; border-radius:6px; font-weight:bold; font-size:12px;">💬 加 LINE 官方帳號聯繫（@662zlmfi）</a>
+        </div>
       </div>
 
       <div class="auth-switch">
@@ -275,7 +278,8 @@
         <strong style="color:var(--danger);" id="blockReasonTitle">帳號目前為「待主揪審核」或「月租授權已到期」</strong>
         <div style="margin-top:6px; font-size:13px;" id="blockReasonDesc">請聯繫平台主揪開通或續約月租使用期間，並提供以下帳號識別碼：</div>
         <div style="margin-top:6px; font-family:monospace; background:#fff; padding:6px 8px; border:1px solid var(--border); word-break:break-all;" id="pendingUidText">-</div>
-        <div style="margin-top:10px; text-align:right;">
+        <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <a href="https://line.me/R/ti/p/@662zlmfi" target="_blank" rel="noopener noreferrer" style="background:#06c755; color:#fff; text-decoration:none; padding:6px 12px; border-radius:6px; font-weight:bold; font-size:12.5px;">💬 加官方 LINE 開通（@662zlmfi）</a>
           <button type="button" class="secondary small" onclick="handleLogout()">登出切換帳號</button>
         </div>
       </div>
@@ -285,7 +289,7 @@
   <header>
     <h1>
       <span id="headerTitle">同業照會徵信與風控協作平台</span>
-      <span class="pro-chip">行銷測試版 v10</span>
+      <span class="pro-chip">行銷測試版 v12｜官方LINE @662zlmfi</span>
     </h1>
     <div class="user-bar">
       <span><strong id="uiUserName">-</strong>（<span id="uiUserAgency">-</span>）</span>
@@ -296,8 +300,9 @@
   </header>
 
   <div class="notice-strip">
-    <div id="uiAnnouncement"><strong>【行銷測試版說明】</strong> 本版全庫資料採半隱藏保護（含提報業者資訊），需由管理者開通完整查看權限。洽詢購買請聯繫：<strong id="uiSalesContactTop">平台管理者</strong></div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <div id="uiAnnouncement"><strong>【行銷測試版說明】</strong> 本版全庫資料採半隱藏保護（含提報業者資訊），需由管理者開通完整查看權限。洽詢購買請加 LINE：<strong id="uiSalesContactTop">@662zlmfi</strong></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <a id="uiSalesLineBtnTop" href="https://line.me/R/ti/p/@662zlmfi" target="_blank" rel="noopener noreferrer" style="background:#06c755; color:#fff; text-decoration:none; padding:5px 11px; border-radius:6px; font-weight:bold; font-size:12px;">💬 聯繫官方 LINE（@662zlmfi）</a>
       <button type="button" class="gold small" onclick="openQuickCheckModal()">一鍵徵信／黑名單／車牌快篩</button>
       <button type="button" class="secondary small" onclick="openCalcModal()">額度與分潤試算器</button>
     </div>
@@ -915,9 +920,16 @@
       defaultSplitRatio: 50,
       defaultFeeRatePct: 8,
       defaultQuota: 500,
-      salesContact: "如需開通完整查詢權限或購買月租方案，請聯繫系統管理者",
+      salesContact: "LINE 官方帳號 @662zlmfi（點選按鈕立即加入洽詢）",
+      salesLineId: "@662zlmfi",
       announcement: "行銷測試版：全庫資料預設半隱藏（含提報業者），需由管理者開通完整查看權限。"
     };
+
+    function buildLineUrl(rawId) {
+      const cleaned = (rawId || "@662zlmfi").trim();
+      const handle = cleaned.startsWith("@") ? cleaned : `@${cleaned}`;
+      return `https://line.me/R/ti/p/${encodeURIComponent(handle)}`;
+    }
 
     function canFullView() {
       if (!currentMember) return false;
@@ -1318,8 +1330,14 @@
       setElText("headerTitle", platformSettings.platformName);
       document.title = platformSettings.platformName;
       setElHtml("uiAnnouncement", `<strong>${viewModeLabel}</strong> ${platformSettings.announcement}｜洽詢聯繫：<strong>${platformSettings.salesContact || "請洽管理者"}</strong>`);
-      setElText("uiSalesContactLogin", platformSettings.salesContact || "請洽系統管理者");
-      setElText("uiSalesContactTop", platformSettings.salesContact || "請洽系統管理者");
+      const lineDisplay = platformSettings.salesContact || "@662zlmfi";
+      const lineHref = buildLineUrl(platformSettings.salesLineId || lineDisplay);
+      setElText("uiSalesContactLogin", lineDisplay);
+      setElText("uiSalesContactTop", lineDisplay);
+      const btnLoginLine = document.getElementById("uiSalesLineBtnLogin");
+      const btnTopLine = document.getElementById("uiSalesLineBtnTop");
+      if (btnLoginLine) { btnLoginLine.href = lineHref; btnLoginLine.textContent = `💬 加 LINE 官方帳號聯繫（${platformSettings.salesLineId || "@662zlmfi"}）`; }
+      if (btnTopLine) { btnTopLine.href = lineHref; btnTopLine.textContent = `💬 聯繫官方 LINE（${platformSettings.salesLineId || "@662zlmfi"}）`; }
       setElValue("setPlatformName", platformSettings.platformName);
       setElValue("setSplitRatio", platformSettings.defaultSplitRatio);
       setElValue("setFeeRate", platformSettings.defaultFeeRatePct);
