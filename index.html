@@ -285,7 +285,7 @@
   <header>
     <h1>
       <span id="headerTitle">同業照會徵信與風控協作平台</span>
-      <span class="pro-chip">行銷測試版 v8</span>
+      <span class="pro-chip">行銷測試版 v10</span>
     </h1>
     <div class="user-bar">
       <span><strong id="uiUserName">-</strong>（<span id="uiUserAgency">-</span>）</span>
@@ -1837,15 +1837,26 @@
           : `<span style="color:var(--warning);">🔒 半隱藏（待管理者開通）</span>`;
 
         const aliasExtra = (c.aliases && c.aliases.length > 0) ? `<br><small style="color:var(--info);">曾用名：${c.aliases.join("、")}</small>` : "";
-        const plateExtra = (c.plates && c.plates.length > 0) ? `<br><small style="color:var(--warning); font-weight:bold;">車牌：${c.plates.join("、")}</small>` : "";
-        const bountyExtra = c.bountyNote ? `<div style="color:#92400e; background:#fef3c7; padding:2px 6px; border-radius:4px; font-size:11.5px; font-weight:bold; margin-top:3px;">💰 ${c.bountyNote}</div>` : "";
+        const plateExtra = (c.plates && c.plates.length > 0)
+          ? (canFullView()
+              ? `<br><small style="color:var(--warning); font-weight:bold;">車牌：${c.plates.join("、")}</small>`
+              : `<br><small style="color:var(--muted);">車牌：🔒 已登錄車籍（開通後可檢視）</small>`)
+          : "";
+        const bountyExtra = c.bountyNote
+          ? (canFullView()
+              ? `<div style="color:#92400e; background:#fef3c7; padding:2px 6px; border-radius:4px; font-size:11.5px; font-weight:bold; margin-top:3px;">💰 ${c.bountyNote}</div>`
+              : `<div style="color:#92400e; background:#fef3c7; padding:2px 6px; border-radius:4px; font-size:11.5px; font-weight:bold; margin-top:3px;">💰 含懸賞協尋資訊（開通後可檢視）</div>`)
+          : "";
+        const briefDisplay = canFullView()
+          ? (c.publicBrief || "-")
+          : `<span style="color:var(--muted);">🔒 具體事由與情資明細已隱藏（需管理者開通完整查看權限）</span>`;
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td data-label="決策狀態"><span class="badge badge-${c.status}">${STATUS_MAP[c.status] || c.status}</span><br><small style="color:var(--muted);">${fmtTime(c.createdAt)}</small></td>
           <td data-label="案號 / 類別"><strong>${c.caseNo}</strong><br><small>${CAT_MAP[c.loanCategory] || c.loanCategory}</small></td>
           <td data-label="客戶半隱藏"><strong>${maskNameValue(c.clientAlias)}</strong>${aliasExtra}<br><small>證號：${c.clientIdMask || "-"}｜電話：${c.clientPhoneMask || "-"}</small>${plateExtra}<br><small>詢貸：$${Number(c.targetAmount||0).toLocaleString()}</small></td>
-          <td data-label="照會標籤">${tagsHtml}${bountyExtra}<div style="margin-top:4px; font-size:12.5px;">${c.publicBrief || "-"}</div></td>
+          <td data-label="照會標籤">${tagsHtml}${bountyExtra}<div style="margin-top:4px; font-size:12.5px;">${briefDisplay}</div></td>
           <td data-label="聯防警訊">${alertHtml}</td>
           <td data-label="登錄業者">${formatOwnerDisplay(c.ownerAgency, c.ownerName)}<br><small>${coopBadge}</small></td>
           <td data-label="操作"><button type="button" onclick="openCaseDetail('${c.id}')">${canFullView() ? "完整檢視 / 管理" : "半隱藏檢視"}</button></td>
@@ -1887,8 +1898,11 @@
         matchedBL.forEach(b => {
           const stLabel = b.reviewStatus === "VERIFIED" ? "【正式確認】" : "【審核中】";
           const aliasTxt = (b.aliases && b.aliases.length > 0) ? `（曾用名：${b.aliases.join("、")}）` : "";
-          const plateTxt = (b.plates && b.plates.length > 0) ? `｜車牌：${b.plates.join("、")}` : "";
-          html += `<li>${stLabel} <strong>${b.clientAlias}</strong>${aliasTxt}（${b.clientIdMask || "-"} / ${b.clientPhoneMask || "-"}${plateTxt}）— ${BL_REASON_MAP[b.reasonType] || b.reasonType}：${b.detail}（提報：${formatOwnerDisplay(b.reporterAgency, b.reporterName)}）</li>`;
+          const plateTxt = (b.plates && b.plates.length > 0)
+            ? (canFullView() ? `｜車牌：${b.plates.join("、")}` : `｜車牌：🔒已隱藏`)
+            : "";
+          const blDetailTxt = canFullView() ? (b.detail || "-") : "🔒 具體事由與懸賞／車籍說明已隱藏（開通後可檢視）";
+          html += `<li>${stLabel} <strong>${b.clientAlias}</strong>${aliasTxt}（${b.clientIdMask || "-"} / ${b.clientPhoneMask || "-"}${plateTxt}）— ${BL_REASON_MAP[b.reasonType] || b.reasonType}：${blDetailTxt}（提報：${formatOwnerDisplay(b.reporterAgency, b.reporterName)}）</li>`;
         });
         html += `</ul></div>`;
       } else {
@@ -1900,7 +1914,9 @@
         matchedCases.forEach(c => {
           const tags = (c.callTags || []).map(t => CALL_TAG_MAP[t] || t).join("、") || "無異常標記";
           const aliasTxt = (c.aliases && c.aliases.length > 0) ? `（曾用名：${c.aliases.join("、")}）` : "";
-          const plateTxt = (c.plates && c.plates.length > 0) ? `｜車牌：${c.plates.join("、")}` : "";
+          const plateTxt = (c.plates && c.plates.length > 0)
+            ? (canFullView() ? `｜車牌：${c.plates.join("、")}` : `｜車牌：🔒已隱藏`)
+            : "";
           html += `<li>${fmtDateOnly(c.createdAt)}｜<strong>${formatOwnerDisplay(c.ownerAgency, c.ownerName)}</strong>｜${c.clientAlias}${aliasTxt}（${c.clientIdMask || "-"}${plateTxt}）｜標記：<strong>${tags}</strong> <button type="button" class="small" style="margin-left:6px;" onclick="closeModals(); openCaseDetail('${c.id}')">檢視</button></li>`;
         });
         html += `</ul></div>`;
@@ -2159,7 +2175,7 @@
       const others = matchedCases.filter(x => x.id !== c.id);
       let crossHtml = "";
       if (matchedBL.length > 0) {
-        crossHtml += `<div class="alert-banner"><strong>🚨 民間黑名單警訊（命中 ${matchedBL.length} 筆）：</strong> ${matchedBL.map(b => `${b.clientAlias}（${BL_REASON_MAP[b.reasonType] || b.reasonType}：${b.detail}）`).join("；")}</div>`;
+        crossHtml += `<div class="alert-banner"><strong>🚨 民間黑名單警訊（命中 ${matchedBL.length} 筆）：</strong> ${matchedBL.map(b => `${b.clientAlias}（${BL_REASON_MAP[b.reasonType] || b.reasonType}：${canFullView() ? b.detail : "🔒 具體事由與車籍懸賞已隱藏"}）`).join("；")}</div>`;
       }
       if (others.length > 0) {
         crossHtml += `<div class="warn-banner"><strong>🔍 同業詢貸歷史足跡：</strong> 此客戶另有 ${others.length} 筆同業登錄紀錄（${others.map(o => `${formatOwnerDisplay(o.ownerAgency, o.ownerName)} 於 ${fmtDateOnly(o.createdAt)} 登錄`).join("、")}）。</div>`;
@@ -2167,8 +2183,13 @@
       document.getElementById("dtCrossAlert").innerHTML = crossHtml;
 
       const aliasStr = (c.aliases && c.aliases.length > 0) ? `　<strong>曾用名：</strong>${c.aliases.join("、")}` : "";
-      const plateStr = (c.plates && c.plates.length > 0) ? `　<strong>車牌：</strong>${c.plates.join("、")}` : "";
-      const bountyStr = c.bountyNote ? `　<strong style="color:#92400e;">💰 ${c.bountyNote}</strong>` : "";
+      const plateStr = (c.plates && c.plates.length > 0)
+        ? (canFullView() ? `　<strong>車牌：</strong>${c.plates.join("、")}` : `　<strong>車牌：</strong>🔒 已隱藏（開通後可檢視）`)
+        : "";
+      const bountyStr = c.bountyNote
+        ? (canFullView() ? `　<strong style="color:#92400e;">💰 ${c.bountyNote}</strong>` : `　<strong style="color:#92400e;">💰 含懸賞協尋資訊（已隱藏）</strong>`)
+        : "";
+      const briefStr = canFullView() ? (c.publicBrief || "-") : "🔒 具體事由與懸賞／車籍說明已隱藏（請聯繫管理者開通完整查看權限）";
 
       document.getElementById("dtPublicBox").innerHTML = `
         <div><strong>客戶半隱藏資訊：</strong>${maskNameValue(c.clientAlias)}${aliasStr}　<strong>遮罩證號：</strong>${c.clientIdMask || "-"}　<strong>遮罩電話：</strong>${c.clientPhoneMask || "-"}${plateStr}</div>
@@ -2176,7 +2197,7 @@
         <div><strong>高危情資與照會標籤：</strong>${tagsHtml}${bountyStr}</div>
         <div><strong>登錄業者：</strong>${formatOwnerDisplay(c.ownerAgency, c.ownerName)}　<strong>協作狀態：</strong>${canFullView() && c.partnerName ? `${formatOwnerDisplay(c.partnerAgency, c.partnerName)}` : (canFullView() ? "未開啟協作" : "🔒 半隱藏（需管理者開通）")}</div>
         <div><strong>協作分潤約定（次要）：</strong>原案主 ${splitPct}% / 協作方 ${100 - splitPct}%（預估費率 ${c.estFeeRatePct}%）</div>
-        <div><strong>情資摘要：</strong>${c.publicBrief}</div>
+        <div><strong>具體事由與情資摘要：</strong>${briefStr}</div>
       `;
 
       const isParty = canFullView();
@@ -2611,9 +2632,20 @@
           : "";
 
         const blAliasExtra = (b.aliases && b.aliases.length > 0) ? `<br><small style="color:var(--info);">曾用名：${b.aliases.join("、")}</small>` : "";
-        const blPlateExtra = (b.plates && b.plates.length > 0) ? `<br><small style="color:var(--warning); font-weight:bold;">車牌：${b.plates.join("、")}</small>` : "";
+        const blPlateExtra = (b.plates && b.plates.length > 0)
+          ? (canFullView()
+              ? `<br><small style="color:var(--warning); font-weight:bold;">車牌：${b.plates.join("、")}</small>`
+              : `<br><small style="color:var(--muted);">車牌：🔒 已登錄車籍（開通後可檢視）</small>`)
+          : "";
         const blTagsHtml = (b.intelTags && b.intelTags.length > 0) ? `<div style="margin-top:4px;">${b.intelTags.map(t => `<span class="risk-tag risk-${t}">${CALL_TAG_MAP[t] || t}</span>`).join("")}</div>` : "";
-        const blBountyHtml = b.bountyNote ? `<div style="color:#92400e; background:#fef3c7; padding:2px 6px; border-radius:4px; font-size:11.5px; font-weight:bold; margin-bottom:4px;">💰 ${b.bountyNote}</div>` : "";
+        const blBountyHtml = b.bountyNote
+          ? (canFullView()
+              ? `<div style="color:#92400e; background:#fef3c7; padding:2px 6px; border-radius:4px; font-size:11.5px; font-weight:bold; margin-bottom:4px;">💰 ${b.bountyNote}</div>`
+              : `<div style="color:#92400e; background:#fef3c7; padding:2px 6px; border-radius:4px; font-size:11.5px; font-weight:bold; margin-bottom:4px;">💰 含懸賞協尋資訊（開通後可檢視）</div>`)
+          : "";
+        const blDetailDisplay = canFullView()
+          ? `${blBountyHtml}${b.detail || "未填寫事由"}`
+          : `${blBountyHtml}<span style="color:var(--muted);">🔒 具體事由與懸賞／車籍說明已隱藏（請聯繫管理者開通完整查看權限）</span>`;
 
         tbody.innerHTML += `
           <tr>
@@ -2621,7 +2653,7 @@
             <td data-label="審核狀態"><span class="sub-badge sub-${b.reviewStatus}">${stMap[b.reviewStatus] || b.reviewStatus}</span></td>
             <td data-label="對象資訊"><strong>${b.clientAlias}</strong>${blAliasExtra}<br><small>證號：${b.clientIdMask || "-"}｜電話：${b.clientPhoneMask || "-"}</small>${blPlateExtra}</td>
             <td data-label="不良類型"><strong style="color:var(--danger);">${BL_REASON_MAP[b.reasonType] || b.reasonType}</strong>${blTagsHtml}</td>
-            <td data-label="具體事由">${blBountyHtml}${b.detail || "未填寫事由"}</td>
+            <td data-label="具體事由">${blDetailDisplay}</td>
             <td data-label="提報業者">${formatOwnerDisplay(b.reporterAgency, b.reporterName)}<br><small>${fmtTime(b.createdAt)}</small></td>
             <td data-label="操作">${opHtml}</td>
           </tr>
@@ -2958,7 +2990,7 @@
           <div><strong>客戶代稱：</strong>${maskNameValue(c.clientAlias)}（${c.clientIdMask || "-"}）　<strong>借貸產品：</strong>${CAT_MAP[c.loanCategory]}　<strong>金額：</strong>$${Number(c.targetAmount||0).toLocaleString()} 元</div>
           <div><strong>照會結果：</strong>${(c.callTags || []).map(t => CALL_TAG_MAP[t] || t).join("、") || "-"}　<strong>分潤約定：</strong>原案主 ${splitPct}% / 協作方 ${100 - splitPct}%</div>
           <div><strong>登錄業者：</strong>${formatOwnerDisplay(c.ownerAgency, c.ownerName)}　<strong>協作方：</strong>${canFullView() && c.partnerAgency ? formatOwnerDisplay(c.partnerAgency, c.partnerName) : "半隱藏"}</div>
-          <div><strong>摘要：</strong>${c.publicBrief}</div>
+          <div><strong>摘要：</strong>${canFullView() ? c.publicBrief : "🔒 已隱藏（需管理者開通查看權限）"}</div>
           <div style="display:flex; justify-content:space-between; margin-top:16px; padding-top:10px; border-top:1px dashed #666; font-size:13px;">
             <span>原登錄業者簽章：________________</span>
             <span>協作同業簽章：________________</span>
@@ -2976,13 +3008,13 @@
         const tagStr = (c.callTags || []).map(t => CALL_TAG_MAP[t] || t).join(" / ");
         const vals = [
           c.caseNo, maskNameValue(c.clientAlias), `"${(c.aliases||[]).join(" / ")}"`,
-          c.clientIdMask || "", c.clientPhoneMask || "", `"${(c.plates||[]).join(" / ")}"`,
+          c.clientIdMask || "", c.clientPhoneMask || "", canFullView() ? `"${(c.plates||[]).join(" / ")}"` : "已隱藏",
           CAT_MAP[c.loanCategory] || c.loanCategory, c.targetAmount || 0,
           `"${tagStr}"`, STATUS_MAP[c.status] || c.status,
           `"${formatOwnerDisplay(c.ownerAgency, c.ownerName)}"`,
           canFullView() && c.partnerName ? `"${formatOwnerDisplay(c.partnerAgency, c.partnerName)}"` : "半隱藏",
           c.approvedAmount || 0, c.settledCommission || 0,
-          `"${String(c.publicBrief || "").replace(/"/g, '""')}"`
+          canFullView() ? `"${String(c.publicBrief || "").replace(/"/g, '""')}"` : "已隱藏（需開通查看權限）" 
         ];
         rows.push(vals.join(","));
       });

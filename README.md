@@ -1,15 +1,13 @@
-# 同業照會徵信與風控協作平台（GitHub + Firebase v8 行銷測試半隱藏版）
+# 同業照會徵信與風控協作平台（GitHub + Firebase v10 全面半隱藏版）
 
-## v8 行銷測試版核心調整
+## v10 更新重點
 
-1. **全庫預設半隱藏（包含提報／登錄業者）**：
-   - 一般會員登入後，案件池與黑名單列表中的「登錄業者／提報業者」一律以半隱藏遮罩顯示（即使該筆是會員自己提報的），且無法直接讀取 `case_secrets` 敏感明細。
-2. **管理者後台獨立開通「完整資料查看權限」**：
-   - 主揪在「主揪管理後台 -> 設定開通時間」彈窗中，可個別決定該會員是「🔒 半隱藏模式」或「🔓 已開通完整查看權限（`canViewFullData: true`）」，並同步受 `firestore.rules` 伺服器規則保護。
-3. **行銷與洽詢聯繫資訊可自訂**：
-   - 主揪可在「平台規則與主揪公告設定」填寫「試用／購買聯繫窗口」，自動顯示於登入畫面與頂部公告列。
+1. **全面隱藏敏感敘述（未開通完整資料查看權限前）**：
+   - 民間黑名單列表的 **「具體事由與懸賞／車籍說明」**、懸賞金額與完整車牌號碼全面隱藏，僅顯示不良類型與風險標籤。
+   - 照會紀錄池列表、案件詳情彈窗、一鍵快篩結果與 CSV 匯出中的 **「情資摘要／具體事由、懸賞金額與車牌號碼」** 同步隱藏。
+   - 僅主揪（`HOST`）或經主揪於後台開通「🔓 已開通完整查看權限」的會員可檢視完整事由、懸賞、車籍與提報業者資訊。
 
 ## 更新上線步驟
 
-1. 解壓縮 `loan_coop_firebase_v8_marketing.zip`，將 `index.html`、`firebase-config.js`、`firestore.rules`、`README.md` 上傳至 `wilson-wds/moneybank` 倉庫覆蓋。
-2. 到 Firebase Console（`moneybank-38691`）-> **Firestore Database -> 規則（Rules）** 貼上新版 `firestore.rules` 並按 **發布**。
+1. 解壓縮 `loan_coop_firebase_v10_masked.zip`，將 `index.html` 上傳覆蓋至 `wilson-wds/moneybank` GitHub 倉庫（Firestore 規則與前版相同，無需重貼）。
+2. 回到網頁按 `Ctrl + Shift + R` 強制重新整理即可生效。
