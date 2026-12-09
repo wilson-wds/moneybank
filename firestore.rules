@@ -30,15 +30,11 @@ service cloud.firestore {
         && (userDoc().role == 'HOST' || isNotExpired());
     }
 
-    function isCaseParty(caseData) {
-      return isActiveMember() && (
-        request.auth.uid == caseData.ownerUid ||
-        request.auth.uid == caseData.partnerUid ||
-        isHost()
-      );
+    function hasFullViewPermission() {
+      return isHost()
+        || (isActiveMember() && ('canViewFullData' in userDoc()) && userDoc().canViewFullData == true);
     }
 
-    // 1. 會員資料：本人或主揪可讀；新註冊預設 AGENT + PENDING；僅主揪可審核、改角色與設定月租到期日
     match /users/{uid} {
       allow read: if isSignedIn() && (request.auth.uid == uid || isHost());
       allow create: if isSignedIn()
@@ -50,17 +46,17 @@ service cloud.firestore {
             && request.auth.uid == uid
             && request.resource.data.role == resource.data.role
             && request.resource.data.status == resource.data.status
-            && request.resource.data.expiresAt == resource.data.expiresAt);
+            && request.resource.data.expiresAt == resource.data.expiresAt
+            && (!('canViewFullData' in request.resource.data)
+                || (('canViewFullData' in resource.data) && request.resource.data.canViewFullData == resource.data.canViewFullData)));
       allow delete: if false;
     }
 
-    // 2. 平台規則設定：啟用且未過期會員可讀，僅主揪可寫
     match /platform_settings/{docId} {
       allow read: if isActiveMember();
       allow write: if isHost();
     }
 
-    // 3. 照會與協作案件主表：啟用且未過期會員可讀；建檔綁定自己；原案主可核准合作寫入 partnerUid 或更新進度
     match /cases/{caseId} {
       allow read: if isActiveMember();
 
@@ -72,7 +68,7 @@ service cloud.firestore {
       allow update: if isActiveMember() && (
         isHost()
         || (
-          isCaseParty(resource.data)
+          request.auth.uid == resource.data.ownerUid
           && request.resource.data.ownerUid == resource.data.ownerUid
         )
       );
@@ -80,14 +76,12 @@ service cloud.firestore {
       allow delete: if isHost();
     }
 
-    // 4. 敏感個資與完整照會聯絡明細：僅原案主、已獲准合作業主與主揪可讀寫
+    // 敏感明細：僅主揪或經主揪開通「完整資料查看權限（canViewFullData == true）」的會員可讀寫
     match /case_secrets/{caseId} {
-      allow read, write: if isActiveMember()
-        && isCaseParty(get(/databases/$(database)/documents/cases/$(caseId)).data);
+      allow read, write: if hasFullViewPermission();
       allow delete: if isHost();
     }
 
-    // 5. 跨業合作申請：啟用會員可查詢與送出申請；僅申請人、原案主與主揪可修改狀態
     match /coop_requests/{reqId} {
       allow read: if isActiveMember();
       allow create: if isActiveMember()
@@ -101,7 +95,6 @@ service cloud.firestore {
       allow delete: if isHost();
     }
 
-    // 6. 民間黑名單：啟用會員可查詢；任何啟用會員可新增（預設 PENDING 審核中）；僅主揪可審核確認或駁回
     match /blacklist_entries/{entryId} {
       allow read: if isActiveMember();
       allow create: if isActiveMember()
@@ -110,7 +103,6 @@ service cloud.firestore {
       allow update, delete: if isHost();
     }
 
-    // 7. 照會、協作與敏感檢視不可竄改日誌
     match /case_logs/{logId} {
       allow read: if isActiveMember();
       allow create: if isActiveMember() && userDoc().role in ['HOST', 'AGENT'];
