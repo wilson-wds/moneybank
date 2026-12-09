@@ -76,7 +76,6 @@ service cloud.firestore {
       allow delete: if isHost();
     }
 
-    // 敏感明細：僅主揪或經主揪開通「完整資料查看權限（canViewFullData == true）」的會員可讀寫
     match /case_secrets/{caseId} {
       allow read, write: if hasFullViewPermission();
       allow delete: if isHost();

@@ -981,6 +981,19 @@
       OTHER_RISK: "其他嚴重信用異常"
     };
 
+    function setElText(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+    function setElHtml(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = val;
+    }
+    function setElValue(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    }
+
     function todayISO() {
       return new Date().toISOString().split("T")[0];
     }
@@ -1302,17 +1315,17 @@
         }
       } catch (e) {}
       const viewModeLabel = canFullView() ? "【完整資料已開通】" : "【半隱藏展示模式】";
-      document.getElementById("headerTitle").textContent = platformSettings.platformName;
+      setElText("headerTitle", platformSettings.platformName);
       document.title = platformSettings.platformName;
-      document.getElementById("uiAnnouncement").innerHTML = `<strong>${viewModeLabel}</strong> ${platformSettings.announcement}｜洽詢聯繫：<strong>${platformSettings.salesContact || "請洽管理者"}</strong>`;
-      document.getElementById("uiSalesContactLogin").textContent = platformSettings.salesContact || "請洽系統管理者";
-      document.getElementById("uiSalesContactTop").textContent = platformSettings.salesContact || "請洽系統管理者";
-      document.getElementById("setPlatformName").value = platformSettings.platformName;
-      document.getElementById("setSplitRatio").value = platformSettings.defaultSplitRatio;
-      document.getElementById("setFeeRate").value = platformSettings.defaultFeeRatePct;
-      document.getElementById("setDefaultQuota").value = platformSettings.defaultQuota;
-      document.getElementById("setSalesContact").value = platformSettings.salesContact || "";
-      document.getElementById("setAnnouncement").value = platformSettings.announcement;
+      setElHtml("uiAnnouncement", `<strong>${viewModeLabel}</strong> ${platformSettings.announcement}｜洽詢聯繫：<strong>${platformSettings.salesContact || "請洽管理者"}</strong>`);
+      setElText("uiSalesContactLogin", platformSettings.salesContact || "請洽系統管理者");
+      setElText("uiSalesContactTop", platformSettings.salesContact || "請洽系統管理者");
+      setElValue("setPlatformName", platformSettings.platformName);
+      setElValue("setSplitRatio", platformSettings.defaultSplitRatio);
+      setElValue("setFeeRate", platformSettings.defaultFeeRatePct);
+      setElValue("setDefaultQuota", platformSettings.defaultQuota);
+      setElValue("setSalesContact", platformSettings.salesContact || "");
+      setElValue("setAnnouncement", platformSettings.announcement);
     }
 
     window.savePlatformSettings = async function() {
@@ -1333,25 +1346,45 @@
 
     function subscribeAllStreams() {
       if (unsubCases) unsubCases();
-      unsubCases = onSnapshot(query(collection(db, "cases"), orderBy("updatedAt", "desc")), (snap) => {
-        allCases = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      unsubCases = onSnapshot(collection(db, "cases"), (snap) => {
+        allCases = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => {
+            const ta = a.updatedAt?.seconds || a.createdAt?.seconds || 0;
+            const tb = b.updatedAt?.seconds || b.createdAt?.seconds || 0;
+            return tb - ta;
+          });
         updateStats();
         renderCases();
         renderSlaReport();
+      }, (err) => {
+        console.error("cases subscribe error:", err);
       });
 
       if (unsubBlacklist) unsubBlacklist();
-      unsubBlacklist = onSnapshot(query(collection(db, "blacklist_entries"), orderBy("createdAt", "desc")), (snap) => {
-        allBlacklist = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      unsubBlacklist = onSnapshot(collection(db, "blacklist_entries"), (snap) => {
+        allBlacklist = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => {
+            const ta = a.createdAt?.seconds || (a.createdAt ? new Date(a.createdAt).getTime() / 1000 : 0) || 0;
+            const tb = b.createdAt?.seconds || (b.createdAt ? new Date(b.createdAt).getTime() / 1000 : 0) || 0;
+            return tb - ta;
+          });
         updateStats();
         renderBlacklist();
         renderCases();
+      }, (err) => {
+        console.error("blacklist subscribe error:", err);
       });
 
       if (unsubCoop) unsubCoop();
-      unsubCoop = onSnapshot(query(collection(db, "coop_requests"), orderBy("createdAt", "desc")), (snap) => {
-        allCoopRequests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      unsubCoop = onSnapshot(collection(db, "coop_requests"), (snap) => {
+        allCoopRequests = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
         renderCoopRequests();
+      }, (err) => {
+        console.error("coop subscribe error:", err);
       });
     }
 
